@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Oracle & \multicolumn{2}{c}{Discrepancy} & \multicolumn{2}{c}{SURE} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Prior & PSNR & PSNR & Loss & PSNR & Loss \\
+\midrule
+Tikhonov & 21.18 & 20.35 & 0.83 & 21.18 & 0.00 \\
+Huber & 22.13 & 21.22 & 0.91 & 22.15 & $-$0.02 \\
+Total variation & 22.12 & 21.33 & 0.79 & 22.15 & $-$0.03 \\
+Hyper-Laplacian & 21.52 & 21.11 & 0.40 & 21.42 & 0.09 \\
+Wavelet $\ell_1$ (Haar) & 20.58 & 20.46 & 0.12 & 20.53 & 0.05 \\
+\bottomrule
+\end{tabular}

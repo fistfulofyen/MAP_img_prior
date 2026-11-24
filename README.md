@@ -28,6 +28,15 @@ p grows (Spearman correlation −0.87 over the 26 images). The hyper-Laplacian w
 on the sparsest images (p ≤ 0.17); total variation, Huber and plug-and-play win in
 the middle range; Tikhonov or Huber win on near-Gaussian textures (p ≥ 0.84).
 
+## Add-on: choosing λ without the ground truth
+
+The comparisons above tune each prior's weight λ against the true image (the
+oracle), which a real user cannot do. The add-on tests two rules that need only
+the blurred image, the blur and the noise level: the discrepancy principle
+(residual = noise power) and Monte-Carlo SURE (minimize Stein's unbiased estimate
+of the prediction risk). It reports how much PSNR each loses against the oracle
+for the five explicit priors; the rest of the project is unchanged.
+
 ## Files
 
 | File | Purpose |
@@ -38,6 +47,8 @@ the middle range; Tikhonov or Huber win on near-Gaussian textures (p ≥ 0.84).
 | `compare_methods.py` | All 12 methods on the three Set3C images |
 | `prepare_image_types.py` | Builds the 26-image, seven-category test set |
 | `compare_image_types.py` | All methods on every image type, with the gradient-shape analysis |
+| `lambda_selection.py` | Add-on: the discrepancy principle and Monte-Carlo SURE for choosing λ |
+| `compare_lambda_selection.py` | Add-on: both rules against the oracle λ, five priors on Set3C |
 | `report/` | LaTeX report with derivations, figures and tables |
 | `results/` | Summary tables and figures from the runs |
 
@@ -52,9 +63,12 @@ python compare_methods.py
 python prepare_image_types.py
 python compare_image_types.py --list
 python compare_image_types.py
+python compare_lambda_selection.py   # add-on
 ```
 
 DeepInverse downloads Set3C and the Levin et al. motion kernels on first use; the
 other test images ship with scikit-image and matplotlib, and two are generated.
 On a CPU, `compare_methods.py` takes about 10 minutes and the full
 `compare_image_types.py` about an hour; `--quick` roughly halves the latter.
+The add-on takes about 25 minutes and caches each finished image and prior, so an
+interrupted run resumes where it stopped.

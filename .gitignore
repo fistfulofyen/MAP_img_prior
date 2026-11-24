@@ -9,6 +9,7 @@ degradations/
 # Per-image reconstructions and caches (large; the scripts regenerate them)
 results/methods/*/
 results/image_types/*/
+results/lambda_selection/*/
 
 # LaTeX build output
 *.aux

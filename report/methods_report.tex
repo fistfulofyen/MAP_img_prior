@@ -27,6 +27,7 @@
 \DeclareMathOperator{\sign}{sign}
 \DeclareMathOperator{\GammaDist}{Gamma}
 \DeclareMathOperator{\Poisson}{Poisson}
+\DeclareMathOperator{\divg}{div}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\E}{\mathbb{E}}
@@ -50,6 +51,9 @@
 \newcommand{\bW}{\mathbf{W}}
 \newcommand{\bR}{\mathbf{R}}
 \newcommand{\one}{\mathbf{1}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bJ}{\mathbf{J}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
 
 \title{Bayesian and Variational Estimators for Non-Blind Image Deblurring:\\
 Methods and Derivations}
@@ -72,8 +76,11 @@ Laplace (total variation), hyper-Laplacian and wavelet-sparsity priors, all
 solved by a single alternating direction method of multipliers; and a
 plug-and-play scheme with a non-local means denoiser. A study on 26 images of
 seven types shows that the best prior follows the shape of the image's gradient
-distribution. The body of the report states each method, the experimental
-protocol and the results; complete derivations are given in the appendices.
+distribution. As an add-on, the regularization weight is also chosen without the
+true image: Stein's unbiased risk estimate comes within 0.1~dB of the oracle
+choice on average, while the discrepancy principle consistently over-regularizes.
+The body of the report states each method, the experimental protocol and the
+results; complete derivations are given in the appendices.
 \end{abstract}
 
 %=============================================================================
@@ -95,7 +102,7 @@ results are reported briefly in \cref{sec:results}.
 \subsection{Observation model}
 An image is represented as a vector $\bx\in\R^{N}$ with $N=HW$ pixels (colour
 images are processed channel by channel with the same operators, except that the
-non-local means denoiser of M12 compares colour patches jointly). The
+non-local means denoiser of M11 compares colour patches jointly). The
 observation is
 \begin{equation}\label{eq:model}
   \by = \bK\bx + \bn, \qquad \bn\sim\N(\mathbf{0},\sigma^2\bI_N),
@@ -258,6 +265,8 @@ settings: Huber $\delta=0.02$, hyper-Laplacian $p=2/3$, Haar depth $J=3$,
 ADMM $\rho_0=10\lambda$ ($30\lambda$ for wavelets), tolerance $10^{-5}$ on the
 relative change of the iterate, Richardson--Lucy offset $c=0.25$, and
 plug-and-play with 24 iterations from $\sigma_{\max}=0.2$ to $\sigma_{\mathrm{end}}=2\sigma$.
+\Cref{sec:lambda} examines how much is lost when $\lambda$ is chosen without the
+true image.
 
 \paragraph{Metrics.} For an estimate $\hat\bx$ of an image $\bx$ with $n$
 entries in $[0,1]$ (all pixels and channels),
@@ -344,8 +353,9 @@ The main observations are the following.
   any of the local gradient models.
 \end{enumerate}
 These conclusions are subject to the limits of the protocol: parameters are
-tuned against the ground truth, and only one kernel, one noise level and three
-images are used. \Cref{sec:types} extends the comparison to images of
+tuned against the ground truth (for the explicit priors, \cref{sec:lambda} shows
+that a choice from the data alone loses little), and only one kernel, one noise
+level and three images are used. \Cref{sec:types} extends the comparison to images of
 different types.
 
 %=============================================================================
@@ -434,6 +444,101 @@ images each, so differences of a few tenths of a decibel within a category are
 not conclusive.
 
 %=============================================================================
+\section{Choosing the Regularization Weight Without the Ground Truth}\label{sec:lambda}
+
+The comparisons above give each MAP prior its best weight $\lambda$, found by
+comparison with the true image. This oracle choice is unavailable in practice.
+As an add-on, this section tests two classical rules that use only $\by$, $\bK$
+and $\sigma$, and measures the PSNR they lose against the oracle for the five
+explicit priors (M3, M7--M10). Each turns the choice of $\lambda$ into a
+one-dimensional estimation problem; the derivations are in \cref{app:lambda}.
+
+\paragraph{Discrepancy principle~\cite{morozov1966}.} The true image leaves the
+residual $\norm{\bK\bx-\by}^2=\norm{\bn}^2$, whose expectation is $N\sigma^2$ with
+$N$ the number of observed values. The rule asks the estimate to do the same:
+\begin{equation}\label{eq:discrepancy}
+  \norm{\bK\hat\bx_\lambda-\by}^2 = N\sigma^2 .
+\end{equation}
+The residual is nondecreasing in $\lambda$ (\cref{prop:monotone}), so
+\eqref{eq:discrepancy} is a root-finding problem.
+
+\paragraph{Stein's unbiased risk estimate (SURE)~\cite{stein1981}.} The
+prediction risk $\E\norm{\bK(\hat\bx_\lambda-\bx)}^2$ involves the unknown $\bx$,
+but by Stein's lemma (\cref{thm:sure}) it is the expectation of
+\begin{equation}\label{eq:sure}
+  \mathrm{SURE}(\lambda)=\norm{\by-\bK\hat\bx_\lambda}^2-N\sigma^2
+  +2\sigma^2\divg_{\by}\big(\bK\hat\bx_\lambda(\by)\big),
+\end{equation}
+which depends only on the data. The rule takes the minimizer of
+\eqref{eq:sure}. The divergence is estimated from one extra solve on perturbed
+data (Monte-Carlo SURE~\cite{ramani2008}),
+$\divg\approx\bb^{\top}\big(\bK\hat\bx_\lambda(\by+\varepsilon\bb)-\bK\hat\bx_\lambda(\by)\big)/\varepsilon$
+with $\bb\sim\N(\mathbf0,\bI)$ drawn independently of the noise, so the solver is
+treated as a black box and every prior is handled alike.
+
+\paragraph{Protocol.} For each Set3C image and prior, $\lambda$ is swept over the
+grids of \cref{sec:protocol}, extended upward with the same spacing to
+$10^{-0.5}$ ($3.9\cdot10^{-2}$ for wavelets) because the discrepancy principle
+selects larger weights than the oracle. Every solve is repeated on the perturbed
+data with $\varepsilon=10^{-3}$, so a sweep costs twice the solves of the oracle
+search. The root of \eqref{eq:discrepancy} is interpolated linearly in
+$\log\lambda$, the minimum of \eqref{eq:sure} is refined by a parabola in
+$\log\lambda$ through the best grid point and its neighbours, and a final solve at
+each selected $\lambda$ gives its PSNR.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Mean PSNR (dB) over the three Set3C images when $\lambda$ is chosen by
+the oracle (best PSNR against the true image) and by the two rules, which do not
+use the true image, with the mean loss against the oracle.}
+\label{tab:lambda}
+\input{tables/lambda_table.tex}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/sweep_butterfly_tv_hyper.png}
+\caption{Choosing $\lambda$ on the butterfly image for total variation (convex)
+and the hyper-Laplacian prior (nonconvex). Left: PSNR, with the weights chosen by
+each rule. Middle: SURE against the true prediction risk, which requires the
+true image. Right: the normalized residual, which the discrepancy principle sets
+to one.}
+\label{fig:lambda}
+\end{figure}
+
+\begin{enumerate}[leftmargin=*]
+\item \emph{SURE nearly matches the oracle.} For the four convex priors the
+  Monte-Carlo estimate is within 4\% of the true prediction risk at every grid
+  point (\cref{fig:lambda}, top), and the selected weight costs at most 0.13~dB on
+  any image and at most 0.05~dB on average (\cref{tab:lambda}). Small negative
+  losses occur because the SURE minimum is refined between grid points while the
+  oracle is restricted to the grid. One probe per solve suffices, as
+  \cref{prop:convex-jac} predicts.
+\item \emph{Nonconvexity degrades SURE.} For the hyper-Laplacian the SURE curve is
+  irregular (\cref{fig:lambda}, bottom) and deviates from the true risk by 12--41\%
+  at some weights, as expected when the estimate can jump between local minima
+  (\cref{app:lambda}). The loss stays modest, 0.09~dB on average and at most
+  0.20~dB, because the risk is flat near its minimum.
+\item \emph{The discrepancy principle always over-regularizes.} In all 15 cases it
+  selects a larger weight than the oracle, by a factor of 1.1--4.2, and loses
+  0.1--1.1~dB. At the oracle weight the residual is 0.78--0.97 times $N\sigma^2$ in
+  every case, which is the condition of \cref{cor:disc}. The bias is largest for
+  Tikhonov (factor 3--4, residual 0.78--0.86 times $N\sigma^2$) and smallest for
+  the wavelet prior (factor 1.1--1.2, residual 0.96--0.97 times $N\sigma^2$), for
+  which the principle comes within 0.13~dB of the oracle.
+\item \emph{Ranking of the priors.} With SURE every prior's mean PSNR is within
+  0.1~dB of its oracle value. Huber and total variation remain tied (22.15~dB
+  each), followed by the hyper-Laplacian, Tikhonov and the wavelet prior, as in
+  \cref{tab:results}; on Set3C the oracle tuning therefore does not favour any
+  explicit prior. The image-type study of \cref{sec:types} was not repeated with
+  these rules.
+\end{enumerate}
+Both rules assume that $\sigma$ is known; in practice it would be estimated from
+the data, for example from the finest wavelet coefficients of $\by$. The
+experiment uses three images, one kernel and one noise level.
+
+%=============================================================================
 \section{Conclusion}
 Casting deblurring as estimation organizes a diverse set of algorithms by the
 statistical assumption each makes. Maximum likelihood is unbiased and efficient
@@ -446,7 +551,10 @@ outperforms all local explicit ones. Across 26 images of seven types, the best p
 follows the image's gradient statistics: the advantage of total variation over
 Tikhonov falls with the fitted gradient shape (Spearman correlation $-0.87$),
 the hyper-Laplacian wins on the sparsest images, and quadratic priors win on
-near-Gaussian textures.
+near-Gaussian textures. Finally, the oracle tuning is not essential for the
+explicit priors: Monte-Carlo SURE selects the weight from the data alone within
+0.1~dB of the oracle on average, whereas the discrepancy principle
+over-regularizes in every case, as \cref{cor:disc} predicts.
 
 %=============================================================================
 \appendix
@@ -974,6 +1082,140 @@ $\hat\varrho=(\frac1M\sum\abs{g_i})^2/(\frac1M\sum g_i^2)$ is computed from the
 clean image and $\hat p=\varrho^{-1}(\hat\varrho)$ is found by Brent's method on
 $[0.05,10]$, $\varrho$ being increasing in $p$.
 
+%-----------------------------------------------------------------------------
+\section{Choosing the Weight: Discrepancy Principle and SURE}\label{app:lambda}
+
+Throughout, $\hat\bx_\lambda(\by)$ denotes the MAP estimate \eqref{eq:map} for
+data $\by$, $N$ the number of observed values (all pixels and channels), and
+$\bmu=\bK\bx$ the noiseless blurred image, so that $\by\sim\N(\bmu,\sigma^2\bI_N)$.
+Assume $\kappa_\omega\ne0$ for all $\omega$, so that $\bK$ is invertible.
+
+\begin{proposition}[Monotone residual]\label{prop:monotone}
+Let $f(\bx)=\frac12\norm{\bK\bx-\by}^2$, $0<\lambda_1<\lambda_2$, and let $\bx_i$
+be a global minimizer of $f+\lambda_iR$, $i=1,2$. Then $R(\bx_2)\le R(\bx_1)$ and
+$f(\bx_1)\le f(\bx_2)$: the data misfit is nondecreasing in $\lambda$.
+\end{proposition}
+\begin{proof}
+Optimality of each $\bx_i$ gives
+$f(\bx_1)+\lambda_1R(\bx_1)\le f(\bx_2)+\lambda_1R(\bx_2)$ and
+$f(\bx_2)+\lambda_2R(\bx_2)\le f(\bx_1)+\lambda_2R(\bx_1)$. Adding the two
+inequalities yields $(\lambda_2-\lambda_1)\big(R(\bx_2)-R(\bx_1)\big)\le0$, so
+$R(\bx_2)\le R(\bx_1)$. The first inequality then gives
+$f(\bx_1)\le f(\bx_2)+\lambda_1\big(R(\bx_2)-R(\bx_1)\big)\le f(\bx_2)$.
+\end{proof}
+
+No convexity is needed, only global optimality. As $\lambda\to0$ the estimate
+tends to $\bK^{-1}\by$ with zero residual; as $\lambda\to\infty$ it tends to the
+best fit among the minimizers of $R$ (constant images for the gradient priors),
+whose residual far exceeds $N\sigma^2$ for any non-constant image. For a strictly
+convex objective the minimizer depends continuously on $\lambda$, so
+\eqref{eq:discrepancy} has a root. For the nonconvex hyper-Laplacian the computed
+estimate is only a local minimizer and the residual need not be monotone; the
+first crossing of $N\sigma^2$ on the grid is used.
+
+\begin{lemma}[Stein~\cite{stein1981}]\label{lem:stein}
+Let $\by\sim\N(\bmu,\sigma^2\bI_N)$ and let $\bg:\R^N\to\R^N$ be weakly
+differentiable with $\E\abs{\partial g_i/\partial y_i}<\infty$. Then
+$\E\big[(\by-\bmu)^{\top}\bg(\by)\big]=\sigma^2\,\E\big[\divg\bg(\by)\big]$, where
+$\divg\bg=\sum_i\partial g_i/\partial y_i$.
+\end{lemma}
+\begin{proof}
+Fix $i$ and condition on the other coordinates. The density $\phi$ of
+$y_i\sim\N(\mu_i,\sigma^2)$ satisfies $\phi'(t)=-(t-\mu_i)\phi(t)/\sigma^2$, so
+integration by parts gives
+$\int(t-\mu_i)\,g_i\,\phi(t)\,dt=-\sigma^2\int g_i\,\phi'(t)\,dt=\sigma^2\int\frac{\partial g_i}{\partial y_i}\phi(t)\,dt$;
+the boundary terms vanish under the integrability assumption. Taking the
+expectation over the other coordinates and summing over $i$ gives the result.
+\end{proof}
+
+\begin{theorem}[SURE for the prediction risk]\label{thm:sure}
+If $\by\mapsto\bK\hat\bx_\lambda(\by)$ satisfies the assumptions of
+\cref{lem:stein}, then $\E\,\mathrm{SURE}(\lambda)=\E\norm{\bK(\hat\bx_\lambda-\bx)}^2$,
+with $\mathrm{SURE}$ defined in \eqref{eq:sure}.
+\end{theorem}
+\begin{proof}
+Write $\bg=\bK\hat\bx_\lambda(\by)$ and $\bn=\by-\bmu$. Since
+$\bg-\bmu=(\bg-\by)+\bn$,
+\[
+\norm{\bg-\bmu}^2=\norm{\by-\bg}^2+2\bn^{\top}\bg-2\bn^{\top}\by+\norm{\bn}^2 .
+\]
+Here $\E\norm{\bn}^2=N\sigma^2$, $\E[\bn^{\top}\by]=\E[\bn^{\top}\bmu]+\E\norm{\bn}^2=N\sigma^2$
+and, by \cref{lem:stein}, $\E[\bn^{\top}\bg]=\sigma^2\E[\divg\bg]$. Hence
+$\E\norm{\bg-\bmu}^2=\E\big[\norm{\by-\bg}^2-N\sigma^2+2\sigma^2\divg\bg\big]$.
+\end{proof}
+
+\begin{remark}[Linear estimators]
+For Tikhonov regularization, $\bK\hat\bx_\lambda=\bF^{H}\diag(f)\bF\by$ with the
+filter factors $f_\omega\in[0,1]$ of \cref{app:tikhonov}, so
+$\divg(\bK\hat\bx_\lambda)=\sum_\omega f_\omega$, the effective number of degrees
+of freedom of the estimator, and SURE is available in closed form.
+\end{remark}
+
+\begin{corollary}[The discrepancy principle over-regularizes]\label{cor:disc}
+Let $r(\lambda)=\E\norm{\bK(\hat\bx_\lambda-\bx)}^2$ and
+$d(\lambda)=\E\divg(\bK\hat\bx_\lambda)$. By \cref{thm:sure} the expected residual
+is $\E\norm{\by-\bK\hat\bx_\lambda}^2=r(\lambda)+N\sigma^2-2\sigma^2d(\lambda)$,
+so in expectation the discrepancy principle selects the $\lambda$ with
+$r(\lambda)=2\sigma^2d(\lambda)$. If the risk-minimizing $\lambda^\star$ satisfies
+$r(\lambda^\star)<2\sigma^2d(\lambda^\star)$, the expected residual at $\lambda^\star$
+is below $N\sigma^2$, and by \cref{prop:monotone} the discrepancy principle
+selects $\lambda\ge\lambda^\star$.
+\end{corollary}
+
+The condition says that the best estimate has a prediction error smaller than
+twice the noise power it lets through. For the total-variation estimate of the
+butterfly image at its best grid weight, $\norm{\bK(\hat\bx-\bx)}^2\approx44$
+while $2\sigma^2\divg\approx111$, so the principle chooses a larger weight, as
+observed in \cref{sec:lambda}.
+
+\begin{proposition}[Monte-Carlo divergence~\cite{hutchinson1989,ramani2008}]\label{prop:mc}
+Let $\bJ$ be the Jacobian of $\bg(\by)=\bK\hat\bx_\lambda(\by)$ at $\by$ and
+$\bb\sim\N(\mathbf0,\bI_N)$ independent of $\by$. Then $\E_{\bb}[\bb^{\top}\bJ\bb]=\tr\bJ=\divg\bg(\by)$
+and $\operatorname{Var}_{\bb}(\bb^{\top}\bJ\bb)=\norm{\bJ}_F^2+\tr(\bJ^2)$. If $\bg$
+is twice differentiable at $\by$,
+$\bb^{\top}\big(\bg(\by+\varepsilon\bb)-\bg(\by)\big)/\varepsilon=\bb^{\top}\bJ\bb+O(\varepsilon)$.
+\end{proposition}
+\begin{proof}
+$\E[\bb^{\top}\bJ\bb]=\sum_{ij}J_{ij}\E[b_ib_j]=\tr\bJ$. By Isserlis' theorem,
+$\E[b_ib_jb_kb_l]=\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}$, so
+$\E[(\bb^{\top}\bJ\bb)^2]=(\tr\bJ)^2+\norm{\bJ}_F^2+\tr(\bJ^2)$. The last claim
+is Taylor's theorem, $\bg(\by+\varepsilon\bb)=\bg(\by)+\varepsilon\bJ\bb+O(\varepsilon^2)$.
+\end{proof}
+
+\begin{proposition}[Convex priors]\label{prop:convex-jac}
+If $R$ is convex, then wherever $\bg(\by)=\bK\hat\bx_\lambda(\by)$ is
+differentiable its Jacobian is symmetric with $\mathbf0\preceq\bJ\preceq\bI$.
+Consequently the single-probe estimate of $\divg\bg$ has standard deviation at
+most $\sqrt{2\tr\bJ}\le\sqrt{2N}$, so the probe adds a standard deviation of at
+most $2\sigma^2\sqrt{2N}\approx3.1$ to SURE in the experiments.
+\end{proposition}
+\begin{proof}
+Substituting $\bz=\bK\bx$ shows $\bg(\by)=\prox_h(\by)$ for the convex function
+$h(\bz)=\lambda R(\bK^{-1}\bz)$. The Moreau envelope
+$e(\by)=\min_{\bz}\frac12\norm{\bz-\by}^2+h(\bz)$ is convex and differentiable with
+$\nabla e(\by)=\by-\prox_h(\by)$, and
+$\psi(\by)=\frac12\norm{\by}^2-e(\by)=\max_{\bz}\big[\by^{\top}\bz-\frac12\norm{\bz}^2-h(\bz)\big]$
+is convex as a pointwise maximum of affine functions of $\by$, with
+$\nabla\psi=\prox_h=\bg$. Hence $\bJ=\nabla^2\psi\succeq\mathbf0$ and
+$\bI-\bJ=\nabla^2e\succeq\mathbf0$, both symmetric. With eigenvalues
+$\nu_j\in[0,1]$, \cref{prop:mc} gives variance $2\sum_j\nu_j^2\le2\sum_j\nu_j=2\tr\bJ$.
+With $N=3\cdot256^2$ and $\sigma=0.05$, $2\sigma^2\sqrt{2N}\approx3.1$.
+\end{proof}
+
+\begin{remark}[Limitations]
+(i) For a nonconvex prior the estimate can jump between local minima as $\by$
+changes, so $\bg$ may be discontinuous; \cref{lem:stein} then does not apply and a
+finite difference may straddle a jump. (ii) The probe must be independent of the
+noise. Drawing it with the same random seed as the noise makes $\bb=\bn/\sigma$; an
+early version of the experiment that did so overstated the total-variation risk up
+to fourfold below the optimal $\lambda$ and doubled the selected weight. (iii) SURE estimates the error
+\emph{after} blurring, which discounts frequencies where $\abs{\kappa_\omega}\ll1$.
+An unbiased estimate of $\E\norm{\hat\bx_\lambda-\bx}^2$ would require
+$\bK^{-1}\by$, whose variance is the Cram\'er--Rao bound of \cref{prop:crlb} and
+is far too large to be useful; the prediction risk is the practical surrogate,
+and its minimizer need not coincide with the PSNR optimum.
+\end{remark}
+
 %=============================================================================
 \begin{thebibliography}{99}
 
@@ -1061,6 +1303,24 @@ Numerical Methods for Sparse Recovery}, De Gruyter, 2010.
 \bibitem{skimage}
 S.~van der Walt \emph{et al.}, ``scikit-image: image processing in Python,''
 \emph{PeerJ}, vol.~2, e453, 2014.
+
+\bibitem{morozov1966}
+V.~A. Morozov, ``On the solution of functional equations by the method of
+regularization,'' \emph{Soviet Mathematics Doklady}, vol.~7, pp.~414--417, 1966.
+
+\bibitem{stein1981}
+C.~M. Stein, ``Estimation of the mean of a multivariate normal distribution,''
+\emph{The Annals of Statistics}, vol.~9, no.~6, pp.~1135--1151, 1981.
+
+\bibitem{hutchinson1989}
+M.~F. Hutchinson, ``A stochastic estimator of the trace of the influence matrix
+for Laplacian smoothing splines,'' \emph{Communications in Statistics ---
+Simulation and Computation}, vol.~18, no.~3, pp.~1059--1076, 1989.
+
+\bibitem{ramani2008}
+S.~Ramani, T.~Blu, and M.~Unser, ``Monte-Carlo SURE: A black-box optimization of
+regularization parameters for general denoising algorithms,'' \emph{IEEE
+Transactions on Image Processing}, vol.~17, no.~9, pp.~1540--1554, 2008.
 
 \end{thebibliography}
 
