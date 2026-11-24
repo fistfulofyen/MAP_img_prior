@@ -1,0 +1,9 @@
+# Versions the results were produced with (Python 3.11, CPU)
+torch==2.10.0
+torchvision==0.25.0
+deepinv==0.4.0
+numpy==2.4.4
+scipy==1.17.1
+scikit-image==0.26.0
+matplotlib==3.10.8
+pillow==12.1.1

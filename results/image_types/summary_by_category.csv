@@ -1,0 +1,85 @@
+category,method,images,mean_gain_db,mean_psnr,mean_ssim
+Piecewise-constant,Inverse filter (ML),4,-19.9530,-0.9959,0.0288
+Piecewise-constant,"Wiener, estimated spectrum",4,3.8190,22.7762,0.5733
+Piecewise-constant,"Wiener, oracle spectrum",4,4.5938,23.5509,0.5838
+Piecewise-constant,Tikhonov,4,3.8552,22.8123,0.5500
+Piecewise-constant,Landweber,4,1.4014,20.3586,0.3297
+Piecewise-constant,Richardson–Lucy,4,1.5378,20.4950,0.3382
+Piecewise-constant,Unsupervised Wiener–Hunt,4,2.5828,21.5399,0.4215
+Piecewise-constant,Huber,4,7.9391,26.8963,0.8336
+Piecewise-constant,Total variation,4,8.4377,27.3949,0.8939
+Piecewise-constant,Hyper-Laplacian,4,9.3082,28.2653,0.9338
+Piecewise-constant,Wavelet ℓ1 (Haar),4,6.7557,25.7128,0.8874
+Piecewise-constant,Plug-and-play (NLM),4,8.2879,27.2450,0.7569
+Text and documents,Inverse filter (ML),2,-20.5920,-0.9959,0.0303
+Text and documents,"Wiener, estimated spectrum",2,3.4733,23.0694,0.5513
+Text and documents,"Wiener, oracle spectrum",2,5.3726,24.9687,0.6192
+Text and documents,Tikhonov,2,3.8328,23.4289,0.5461
+Text and documents,Landweber,2,1.0651,20.6611,0.3153
+Text and documents,Richardson–Lucy,2,0.9411,20.5371,0.3084
+Text and documents,Unsupervised Wiener–Hunt,2,2.2177,21.8138,0.4392
+Text and documents,Huber,2,4.6404,24.2365,0.6924
+Text and documents,Total variation,2,4.7058,24.3019,0.7103
+Text and documents,Hyper-Laplacian,2,4.1726,23.7686,0.7241
+Text and documents,Wavelet ℓ1 (Haar),2,3.8380,23.4340,0.6644
+Text and documents,Plug-and-play (NLM),2,4.5655,24.1616,0.7510
+Natural photos,Inverse filter (ML),7,-21.1663,-0.9959,0.0258
+Natural photos,"Wiener, estimated spectrum",7,3.3530,23.5234,0.5672
+Natural photos,"Wiener, oracle spectrum",7,4.4060,24.5763,0.6387
+Natural photos,Tikhonov,7,3.6912,23.8616,0.6082
+Natural photos,Landweber,7,0.9475,21.1179,0.3600
+Natural photos,Richardson–Lucy,7,0.9633,21.1337,0.3603
+Natural photos,Unsupervised Wiener–Hunt,7,1.8994,22.0697,0.4605
+Natural photos,Huber,7,4.5881,24.7585,0.6983
+Natural photos,Total variation,7,4.5665,24.7369,0.7043
+Natural photos,Hyper-Laplacian,7,3.8580,24.0283,0.6840
+Natural photos,Wavelet ℓ1 (Haar),7,3.8824,24.0527,0.6829
+Natural photos,Plug-and-play (NLM),7,4.7421,24.9124,0.7151
+Textures,Inverse filter (ML),4,-18.7801,-0.9959,0.0477
+Textures,"Wiener, estimated spectrum",4,3.0721,20.8563,0.5472
+Textures,"Wiener, oracle spectrum",4,4.2306,22.0148,0.6412
+Textures,Tikhonov,4,3.1524,20.9367,0.5570
+Textures,Landweber,4,1.3228,19.1071,0.4254
+Textures,Richardson–Lucy,4,1.2946,19.0788,0.4250
+Textures,Unsupervised Wiener–Hunt,4,2.4979,20.2821,0.5510
+Textures,Huber,4,3.2848,21.0691,0.5789
+Textures,Total variation,4,3.2386,21.0228,0.5791
+Textures,Hyper-Laplacian,4,2.5046,20.2889,0.5398
+Textures,Wavelet ℓ1 (Haar),4,2.3671,20.1513,0.5207
+Textures,Plug-and-play (NLM),4,2.9882,20.7724,0.5298
+Smooth shading and portraits,Inverse filter (ML),3,-21.4897,-0.9959,0.0248
+Smooth shading and portraits,"Wiener, estimated spectrum",3,3.4088,23.9026,0.5568
+Smooth shading and portraits,"Wiener, oracle spectrum",3,5.6948,26.1886,0.6674
+Smooth shading and portraits,Tikhonov,3,5.0021,25.4958,0.6409
+Smooth shading and portraits,Landweber,3,1.0484,21.5422,0.3490
+Smooth shading and portraits,Richardson–Lucy,3,1.1625,21.6563,0.3501
+Smooth shading and portraits,Unsupervised Wiener–Hunt,3,1.7302,22.2239,0.4315
+Smooth shading and portraits,Huber,3,6.2559,26.7497,0.7681
+Smooth shading and portraits,Total variation,3,6.3691,26.8629,0.7833
+Smooth shading and portraits,Hyper-Laplacian,3,5.6775,26.1713,0.7741
+Smooth shading and portraits,Wavelet ℓ1 (Haar),3,5.7893,26.2831,0.7736
+Smooth shading and portraits,Plug-and-play (NLM),3,6.3067,26.8005,0.7620
+Microscopy and medical,Inverse filter (ML),4,-23.8892,-0.9959,0.0124
+Microscopy and medical,"Wiener, estimated spectrum",4,3.1412,26.0345,0.5384
+Microscopy and medical,"Wiener, oracle spectrum",4,5.9081,28.8014,0.7113
+Microscopy and medical,Tikhonov,4,5.3551,28.2484,0.6836
+Microscopy and medical,Landweber,4,0.4977,23.3909,0.3167
+Microscopy and medical,Richardson–Lucy,4,0.5110,23.4043,0.3163
+Microscopy and medical,Unsupervised Wiener–Hunt,4,0.5994,23.4927,0.4163
+Microscopy and medical,Huber,4,6.4087,29.3020,0.7288
+Microscopy and medical,Total variation,4,6.3074,29.2007,0.7445
+Microscopy and medical,Hyper-Laplacian,4,4.9964,27.8897,0.7315
+Microscopy and medical,Wavelet ℓ1 (Haar),4,5.5394,28.4327,0.7373
+Microscopy and medical,Plug-and-play (NLM),4,5.3691,28.2624,0.5840
+Astronomy,Inverse filter (ML),2,-23.8997,-0.9959,0.0078
+Astronomy,"Wiener, estimated spectrum",2,2.7282,25.6320,0.4979
+Astronomy,"Wiener, oracle spectrum",2,5.7139,28.6177,0.6999
+Astronomy,Tikhonov,2,5.3446,28.2484,0.6930
+Astronomy,Landweber,2,0.3626,23.2664,0.3381
+Astronomy,Richardson–Lucy,2,0.4685,23.3723,0.3409
+Astronomy,Unsupervised Wiener–Hunt,2,0.4115,23.3153,0.3897
+Astronomy,Huber,2,6.5156,29.4194,0.7199
+Astronomy,Total variation,2,7.2510,30.1548,0.7654
+Astronomy,Hyper-Laplacian,2,7.4842,30.3880,0.7905
+Astronomy,Wavelet ℓ1 (Haar),2,6.7306,29.6344,0.7693
+Astronomy,Plug-and-play (NLM),2,5.3383,28.2421,0.7312

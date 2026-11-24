@@ -1,0 +1,1067 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\GammaDist}{Gamma}
+\DeclareMathOperator{\Poisson}{Poisson}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bK}{\mathbf{K}}
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bL}{\mathbf{L}}
+\newcommand{\bC}{\mathbf{C}}
+\newcommand{\bG}{\mathbf{G}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Bayesian and Variational Estimators for Non-Blind Image Deblurring:\\
+Methods and Derivations}
+\author{Mike Zhang\\[2pt]
+\small ECE 771 Algorithms for Parameter and State Estimation}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the recovery of an image from a blurred observation corrupted by
+additive white Gaussian noise when the point-spread function is known. The
+problem is cast as statistical estimation, and twelve estimators are compared:
+the maximum-likelihood inverse filter; linear minimum mean-square error (Wiener)
+filters; maximum-likelihood iterations regularized by early stopping;
+hierarchical Bayesian posterior-mean estimation with hyperparameters inferred by
+Gibbs sampling; maximum a posteriori estimation under Gaussian, Huber,
+Laplace (total variation), hyper-Laplacian and wavelet-sparsity priors, all
+solved by a single alternating direction method of multipliers; and a
+plug-and-play scheme with a non-local means denoiser. A study on 26 images of
+seven types shows that the best prior follows the shape of the image's gradient
+distribution. The body of the report states each method, the experimental
+protocol and the results; complete derivations are given in the appendices.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction}
+
+Image deblurring is a linear inverse problem whose forward operator attenuates
+high spatial frequencies, often to nearly zero. Inverting it directly amplifies
+the measurement noise without bound, so every useful estimator must trade bias
+for variance by introducing prior information about the image, whether
+explicitly through a prior density, implicitly through an iteration count, or
+through a denoising operator. This report collects the estimators used in the
+project, places each within a common estimation-theoretic framework, and derives
+the algorithms that compute them. The emphasis is on the methods; numerical
+results are reported briefly in \cref{sec:results}.
+
+%=============================================================================
+\section{Problem Formulation}\label{sec:problem}
+
+\subsection{Observation model}
+An image is represented as a vector $\bx\in\R^{N}$ with $N=HW$ pixels (colour
+images are processed channel by channel with the same operators, except that the
+non-local means denoiser of M12 compares colour patches jointly). The
+observation is
+\begin{equation}\label{eq:model}
+  \by = \bK\bx + \bn, \qquad \bn\sim\N(\mathbf{0},\sigma^2\bI_N),
+\end{equation}
+where $\bK$ is the circular convolution with a known, non-negative point-spread
+function $k$ normalized to $\sum_m k_m = 1$. By \cref{lem:circulant}, $\bK$ is
+diagonalized by the unitary discrete Fourier transform $\bF$:
+$\bK = \bF^{H}\diag(\kappa)\bF$, where $\kappa_\omega$ is the transfer function
+of the blur at frequency $\omega$, with $\kappa_0=1$ and $\abs{\kappa_\omega}\le 1$.
+For any vector $\bv$ we write $\tilde v_\omega = (\bF\bv)_\omega$. The discrete
+gradient $\bD=[\bD_h;\bD_v]$ consists of periodic forward differences with
+transfer functions $\delta^h_\omega,\delta^v_\omega$, and
+$\abs{\delta_\omega}^2 := \abs{\delta^h_\omega}^2+\abs{\delta^v_\omega}^2$
+(\cref{app:prelim}).
+
+\subsection{Estimation criteria}
+The likelihood implied by \eqref{eq:model} is
+$p(\by\mid\bx) \propto \exp\!\big(-\norm{\by-\bK\bx}^2/2\sigma^2\big)$. The
+estimators considered fall under four criteria~\cite{kay1993,barshalom2001}:
+\begin{align}
+  \hat\bx_{\mathrm{ML}}   &= \argmax_{\bx}\; p(\by\mid\bx), \label{eq:ml}\\
+  \hat\bx_{\mathrm{MAP}}  &= \argmax_{\bx}\; p(\by\mid\bx)\,p(\bx)
+                           = \argmin_{\bx}\; \tfrac12\norm{\bK\bx-\by}^2 + \lambda R(\bx), \label{eq:map}\\
+  \hat\bx_{\mathrm{MMSE}} &= \E[\bx\mid\by], \label{eq:mmse}\\
+  \hat\bx_{\mathrm{LMMSE}}&= \bG^\star\by,\quad
+                           \bG^\star = \argmin_{\bG}\; \E\norm{\bx-\bG\by}^2, \label{eq:lmmse}
+\end{align}
+where in \eqref{eq:map} the prior is of Gibbs form $p(\bx)\propto\exp(-\beta R(\bx))$
+and $\lambda=\sigma^2\beta$ (\cref{app:map}). All explicit priors used here are
+functions of a linear transform of the image,
+\begin{equation}\label{eq:prior-form}
+  R(\bx) = \sum_{p} \varphi\big(\norm{(\bL\bx)_p}_2\big),
+\end{equation}
+where $\bL=\bD$ with the two gradient components of pixel $p$ grouped together
+(isotropic penalties), or $\bL$ is a wavelet frame with groups of size one.
+
+%=============================================================================
+\section{Methods}\label{sec:methods}
+
+\Cref{tab:methods} summarizes the twelve methods. Each is stated briefly below;
+the corresponding derivation is referenced in brackets.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Overview of the estimators. The tuned parameter is selected per image
+by maximizing PSNR (\cref{sec:protocol}); ``---'' denotes a method with nothing
+tuned against the ground truth.}
+\label{tab:methods}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X l l l@{}}
+\toprule
+Method & Model or principle & Estimate & Computation & Tuned \\
+\midrule
+Inverse filter            & Gaussian likelihood, no prior              & ML            & closed form (DFT)     & --- \\
+Wiener, estimated spectrum& stationary Gaussian prior, spectrum learned& LMMSE         & closed form (DFT)     & --- \\
+Wiener, oracle spectrum   & as above, true spectrum (reference)        & LMMSE         & closed form (DFT)     & --- \\
+Tikhonov                  & Gaussian prior on gradients                & MAP $=$ MMSE  & ADMM / closed form    & $\lambda$ \\
+Landweber                 & Gaussian likelihood                        & ML, stopped   & gradient descent      & $k$ \\
+Richardson--Lucy          & Poisson likelihood                         & ML, stopped   & EM                    & $k$ \\
+Unsupervised Wiener--Hunt & hierarchical Gaussian, Jeffreys hyperpriors& MMSE          & Gibbs sampler         & --- \\
+Huber                     & Huber penalty on gradient magnitude        & MAP           & ADMM                  & $\lambda$ \\
+Total variation           & Laplace prior on gradient magnitude        & MAP           & ADMM                  & $\lambda$ \\
+Hyper-Laplacian           & $\abs{\cdot}^{p}$, $p=2/3$, on gradients    & MAP           & ADMM, continuation    & $\lambda$ \\
+Wavelet $\ell_1$          & Laplace prior on Haar frame details        & MAP           & ADMM                  & $\lambda$ \\
+Plug-and-play (NLM)       & implicit prior: non-local means denoiser   & ---           & half-quadratic split. & $\alpha$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Linear estimators}
+\begin{enumerate}[leftmargin=*,label=\textbf{M\arabic*.}]
+\item \textbf{Inverse filter.} The maximum-likelihood estimate,
+  $(\bF\hat\bx)_\omega = \tilde y_\omega/\kappa_\omega$. It is unbiased and
+  efficient, attaining the Cram\'er--Rao bound $\sigma^2(\bK^{\top}\bK)^{-1}$,
+  whose trace $\sigma^2\sum_\omega\abs{\kappa_\omega}^{-2}$ is prohibitively
+  large [\cref{app:ml}].
+\item \textbf{Wiener filter}~\cite{wiener1949}. The LMMSE estimator under a
+  stationary prior with power spectrum $s_\omega$:
+  \begin{equation}\label{eq:wiener}
+    (\bF\hat\bx)_\omega = \frac{\bar\kappa_\omega\, s_\omega}{\abs{\kappa_\omega}^2 s_\omega+\sigma^2}\,\tilde y_\omega.
+  \end{equation}
+  In the \emph{estimated} variant, $s_\omega$ is the radially averaged
+  periodogram of the other test images; in the \emph{oracle} variant,
+  $s_\omega=\abs{\tilde x_\omega}^2$ of the true image, which yields the
+  best shift-invariant linear filter for that image and therefore bounds every
+  linear time-invariant method [\cref{app:wiener}].
+\item \textbf{Tikhonov regularization}~\cite{tikhonov1977}. MAP with $R(\bx)=\norm{\bD\bx}^2$,
+  i.e.\ a Gaussian prior on image gradients; the minimizer is
+  $(\bF\hat\bx)_\omega = \bar\kappa_\omega\tilde y_\omega/(\abs{\kappa_\omega}^2+2\lambda\abs{\delta_\omega}^2)$,
+  the Wiener filter for the spectrum $s_\omega=\sigma^2/(2\lambda\abs{\delta_\omega}^2)$
+  [\cref{app:tikhonov}].
+\end{enumerate}
+
+\subsection{Maximum likelihood with early stopping}
+\begin{enumerate}[leftmargin=*,label=\textbf{M\arabic*.},resume]
+\item \textbf{Landweber iteration}~\cite{landweber1951}. Gradient descent on the negative
+  log-likelihood, $\bx_{k+1}=\bx_k+\tau\bK^{\top}(\by-\bK\bx_k)$ with $\tau=1$ and
+  $\bx_0=\by$. Its $k$-th iterate is a spectral filter whose noise gain grows with
+  $k$, so the stopping index acts as a regularization parameter [\cref{app:landweber}].
+\item \textbf{Richardson--Lucy}~\cite{richardson1972,lucy1974}. The EM algorithm for the Poisson
+  maximum-likelihood estimate, $\bx_{k+1}=\bx_k\odot\bK^{\top}(\by\oslash\bK\bx_k)$,
+  applied to the data shifted by a constant to make them positive and stopped
+  early [\cref{app:rl}].
+\end{enumerate}
+
+\subsection{Hierarchical Bayes}
+\begin{enumerate}[leftmargin=*,label=\textbf{M\arabic*.},resume]
+\item \textbf{Unsupervised Wiener--Hunt}~\cite{orieux2010}. A Gaussian smoothness prior
+  $p(\bx\mid\gamma_x)\propto\exp(-\gamma_x\norm{\bC\bx}^2/2)$ with $\bC$ the
+  discrete Laplacian, unknown noise and prior precisions $(\gamma_n,\gamma_x)$
+  with Jeffreys hyperpriors, and the posterior mean $\E[\bx\mid\by]$ computed by
+  a Gibbs sampler whose conditionals are all available in closed form
+  [\cref{app:wh}]. Nothing is tuned against the ground truth.
+\end{enumerate}
+
+\subsection{MAP with sparsity-promoting priors}
+All four are instances of \eqref{eq:map}--\eqref{eq:prior-form} and are solved
+by one ADMM in which only a one-dimensional proximal map changes with the prior
+[\cref{app:admm}].
+\begin{enumerate}[leftmargin=*,label=\textbf{M\arabic*.},resume]
+\item \textbf{Huber}~\cite{huber1964}. $\varphi_\delta(t)=t^2/(2\delta)$ for $t\le\delta$ and
+  $t-\delta/2$ otherwise, with $\delta=0.02$: quadratic for small gradients,
+  linear for large ones.
+\item \textbf{Total variation}~\cite{rof1992,chambolle2010}. $\varphi(t)=t$, giving the isotropic total
+  variation $\sum_p\norm{(\bD\bx)_p}_2$, i.e.\ a Laplace-type prior on the
+  gradient magnitude.
+\item \textbf{Hyper-Laplacian}~\cite{krishnan2009}. $\varphi(t)=t^{p}$ with $p=2/3$: heavier-tailed
+  than Laplace and nonconvex; ADMM is run with continuation in its penalty
+  parameter.
+\item \textbf{Wavelet $\ell_1$}~\cite{mallat2009}. $\bL=\bW$, an undecimated three-level Haar
+  frame satisfying $\bW^{\top}\bW=\bI$, with $\varphi(t)=\abs{t}$ on the detail
+  bands and no penalty on the coarse approximation.
+\end{enumerate}
+
+\subsection{Plug-and-play}
+\begin{enumerate}[leftmargin=*,label=\textbf{M\arabic*.},resume]
+\item \textbf{Plug-and-play with non-local means.} Half-quadratic splitting of
+  the MAP objective alternates a least-squares step
+  $\bx_k=(\bK^{\top}\bK+\mu_k\bI)^{-1}(\bK^{\top}\by+\mu_k\bz_{k-1})$ with a
+  proximal step that is itself a Gaussian denoising problem; the latter is
+  replaced by a non-local means denoiser at a decreasing noise level $\sigma_k$,
+  with $\mu_k=\alpha\sigma^2/\sigma_k^2$ [\cref{app:pnp}].
+\end{enumerate}
+
+%=============================================================================
+\section{Experimental Protocol}\label{sec:protocol}
+
+\paragraph{Data and degradation.} The three Set3C images (butterfly, leaves,
+starfish) are centre-cropped to $256\times256$ colour images with intensities in
+$[0,1]$. Each is blurred by motion kernel~1 ($17\times17$) of Levin et
+al.~\cite{levin2009} under circular boundary conditions and corrupted by
+Gaussian noise with $\sigma=0.05$, using the same noise realization for every
+image.
+
+\paragraph{Parameters.} Tuned parameters are chosen per image to maximize PSNR,
+so each figure is the method's best case: $\lambda$ over 13 log-spaced values in
+$[10^{-3},10^{-1}]$ (8 values in $[2\cdot10^{-3},2\cdot10^{-2}]$ for wavelets);
+the stopping index $k\le300$; and $\alpha\in\{0.1,0.15,0.2,0.3,0.4\}$. Fixed
+settings: Huber $\delta=0.02$, hyper-Laplacian $p=2/3$, Haar depth $J=3$,
+ADMM $\rho_0=10\lambda$ ($30\lambda$ for wavelets), tolerance $10^{-5}$ on the
+relative change of the iterate, Richardson--Lucy offset $c=0.25$, and
+plug-and-play with 24 iterations from $\sigma_{\max}=0.2$ to $\sigma_{\mathrm{end}}=2\sigma$.
+
+\paragraph{Metrics.} For an estimate $\hat\bx$ of an image $\bx$ with $n$
+entries in $[0,1]$ (all pixels and channels),
+$\mathrm{PSNR}=10\log_{10}\!\big(n/\norm{\hat\bx-\bx}^2\big)$~dB, computed without
+clipping; SSIM is computed on $\hat\bx$ clipped to $[0,1]$. Run times refer to a
+single CPU.
+
+\paragraph{Implementation.} All methods are implemented in PyTorch on top of the
+operators and data loaders of the DeepInverse library; unsupervised
+Wiener--Hunt and the non-local means denoiser use scikit-image~\cite{skimage}.
+
+%=============================================================================
+\section{Results}\label{sec:results}
+
+\Cref{tab:results} reports PSNR per image and the mean PSNR and SSIM;
+\cref{fig:crops} shows reconstructions of a detail of the butterfly image.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{PSNR (dB) on Set3C ($\sigma=0.05$). The best usable method in each
+column is in bold; the oracle Wiener filter requires the true image and is
+shown for reference only.}
+\label{tab:results}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & Butterfly & Leaves & Starfish & Mean PSNR & Mean SSIM \\
+\midrule
+Blurred input              & 16.27 & 15.38 & 19.82 & 17.16 & --- \\
+\midrule
+Inverse filter             & $-1.06$ & $-1.06$ & $-1.06$ & $-1.06$ & 0.049 \\
+Wiener, estimated spectrum & 20.87 & 20.06 & 22.76 & 21.23 & 0.604 \\
+Wiener, oracle spectrum    & 21.61 & 21.09 & 23.94 & 22.22 & 0.652 \\
+Tikhonov                   & 20.38 & 19.90 & 23.27 & 21.18 & 0.593 \\
+Landweber                  & 17.95 & 17.64 & 20.84 & 18.81 & 0.442 \\
+Richardson--Lucy           & 17.95 & 17.44 & 20.85 & 18.75 & 0.441 \\
+Unsupervised Wiener--Hunt  & 20.48 & 19.90 & 22.11 & 20.83 & 0.572 \\
+Huber                      & 21.90 & 20.80 & 23.69 & 22.13 & 0.697 \\
+Total variation            & 21.96 & 20.81 & 23.58 & 22.12 & 0.700 \\
+Hyper-Laplacian            & 21.71 & 20.23 & 22.61 & 21.52 & 0.695 \\
+Wavelet $\ell_1$ (Haar)    & 19.98 & 18.82 & 22.94 & 20.58 & 0.650 \\
+Plug-and-play (NLM)        & \textbf{23.68} & \textbf{22.87} & \textbf{24.01} & \textbf{23.52} & \textbf{0.767} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/crops_butterfly.png}
+\caption{Central $128\times128$ detail of the butterfly image for every method,
+with PSNR of the full image.}
+\label{fig:crops}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/ml_semiconvergence.png}
+\caption{Semi-convergence of the maximum-likelihood iterations on the butterfly
+image: PSNR peaks after a few iterations and then decreases as the iterates
+approach the inverse filter (\cref{prop:landweber}).}
+\label{fig:semiconv}
+\end{figure}
+
+The main observations are the following.
+\begin{enumerate}[leftmargin=*]
+\item The inverse filter fails completely; its PSNR is identical for all three
+  images because its error $\bK^{-1}\bn$ does not depend on $\bx$. Early stopping
+  regularizes maximum likelihood only weakly: the best iterate occurs at
+  $k\in[5,10]$ and reaches 18.8~dB on average (\cref{fig:semiconv}).
+\item Within the Gaussian family, the Wiener filter with a spectrum learned from
+  \emph{other} images matches Tikhonov tuned on the test image itself
+  (21.23 versus 21.18~dB), and the unsupervised Wiener--Hunt estimator, which
+  infers its hyperparameters, is within 0.4~dB of both.
+\item The oracle Wiener filter, which bounds every linear shift-invariant
+  estimator (\cref{prop:oracle}), slightly exceeds total variation and Huber in
+  mean PSNR (22.22 versus 22.12--22.13~dB) but has a clearly lower SSIM
+  (0.652 versus 0.70): the edge-preserving priors restore structure that no
+  linear filter can.
+\item Among explicit priors, Huber and total variation are equivalent here
+  (0.01~dB apart on average), followed by the hyper-Laplacian and the Haar
+  wavelet prior.
+\item Plug-and-play with non-local means is best on every image, by 1.4~dB in
+  mean PSNR, indicating that non-local self-similarity is a stronger prior than
+  any of the local gradient models.
+\end{enumerate}
+These conclusions are subject to the limits of the protocol: parameters are
+tuned against the ground truth, and only one kernel, one noise level and three
+images are used. \Cref{sec:types} extends the comparison to images of
+different types.
+
+%=============================================================================
+\section{Results Across Image Types}\label{sec:types}
+
+\paragraph{Protocol.} To determine which prior suits which kind of image, the
+twelve methods are applied to 26 grayscale $256\times256$ images in seven
+categories: piecewise-constant (Shepp--Logan phantom, synthetic blobs, a
+silhouette and a logo), text and documents, natural photographs, textures,
+smooth shading and portraits, microscopy and medical images, and astronomy. The
+images are standard test images distributed with scikit-image and matplotlib,
+the Set3C images, and two synthetic images. Degradation, noise and parameter
+selection follow \cref{sec:protocol}, except that whenever the best parameter
+falls at an end of its grid, the grid is extended outward with its own spacing
+for as long as PSNR improves; with the fixed grids, the Tikhonov weight was
+capped on 8 of the 26 images, by up to 3.4~dB. The Wiener spectrum for each
+image is estimated from all the other images. Each image is characterized by the
+shape $\hat p$ of a generalized Gaussian fitted to its gradients
+(\cref{app:ggd}): the smaller $\hat p$, the sparser and heavier-tailed the
+gradient distribution.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Mean PSNR gain (dB) over the blurred input by image category, with
+the number of images and the mean gradient shape $\hat p$ of each category. The
+best usable method in each column is in bold; the oracle Wiener filter is shown
+for reference only.}
+\label{tab:types}
+\input{tables/image_types_table.tex}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/gradient_shape_vs_tv_gain.png}
+\caption{Gradient shape $\hat p$ of each image against the PSNR advantage of
+total variation over Tikhonov regularization. The dashed lines mark the shapes
+assumed by the two priors.}
+\label{fig:shape}
+\end{figure}
+
+The results support the hypothesis that the best prior is the one whose shape
+matches the image's gradient statistics.
+\begin{enumerate}[leftmargin=*]
+\item \emph{Gradient statistics.} The fitted shapes range from $\hat p=0.14$
+  (synthetic star field) to $\hat p=1.32$ (grass). Natural photographs lie in
+  $[0.25,0.84]$; only three images (grass, gravel and the
+  immunohistochemistry micrograph) have gradients lighter-tailed than Laplace.
+\item \emph{Total variation versus Tikhonov.} The advantage of the Laplace prior
+  over the Gaussian one decreases with $\hat p$ (\cref{fig:shape}; Spearman
+  rank correlation $-0.87$, $p<10^{-8}$, over the 26 images): it is
+  2.5--7.4~dB on the four images with $\hat p\le0.17$, 0.2--2.7~dB for
+  $0.25\le\hat p\le0.6$, and negative ($-0.03$ to $-0.38$~dB) on the four
+  images with $\hat p\ge0.84$, where Tikhonov regularization is the best method
+  outright on gravel and grass.
+\item \emph{Heavier tails for sparser images.} The hyper-Laplacian, the
+  heaviest-tailed prior, is the best method on exactly the four images with
+  $\hat p\le0.17$ (star field, horse silhouette, phantom and blobs), by
+  0.2--2.2~dB over the next-best method, and wins the piecewise-constant and
+  astronomy categories. Its advantage over total variation also decreases with
+  $\hat p$ (Spearman $-0.60$, $p=0.001$); in the categories with mean
+  $\hat p\ge0.4$ it trails total variation by 0.5--1.3~dB.
+\item \emph{The middle range.} For $0.25\le\hat p\le0.6$ (18 images), total
+  variation or Huber is best on 10 images and plug-and-play on 7, mostly natural
+  photographs and portraits with repeated structure; its largest margins over
+  total variation are on the leaves (1.0~dB) and the butterfly (1.2~dB). Total
+  variation wins the text and smooth-shading categories, Huber the medical one,
+  and plug-and-play the natural photographs.
+\item \emph{Near-Gaussian images.} On the four images with $\hat p\ge0.84$ the
+  winners are quadratic or near-quadratic priors: Huber on the cat photograph
+  and the micrograph, Tikhonov on gravel and grass. Huber is consequently the
+  best method on the texture category, though by only 0.04~dB.
+\item \emph{Knowledge of the spectrum.} The oracle Wiener filter exceeds every
+  usable method on 10 of the 26 images, including both text images and three of
+  the four textures, e.g.\ $+5.51$ against $+3.68$~dB on the brick wall, whose
+  spectrum is dominated by its periodic pattern. A generic spectrum estimated from
+  other images cannot capture this: the estimated Wiener filter is 0.8--3.0~dB
+  below the oracle in every category.
+\item \emph{Weak methods.} The early-stopped maximum-likelihood iterations
+  gain only 0.4--1.5~dB per category, and unsupervised Wiener--Hunt
+  0.4--2.6~dB, least on the astronomy and medical images.
+\end{enumerate}
+The usual caveats apply: parameters are tuned against the ground truth, a single
+kernel and noise level are used, and the categories contain only two to seven
+images each, so differences of a few tenths of a decibel within a category are
+not conclusive.
+
+%=============================================================================
+\section{Conclusion}
+Casting deblurring as estimation organizes a diverse set of algorithms by the
+statistical assumption each makes. Maximum likelihood is unbiased and efficient
+yet useless because the Cram\'er--Rao bound itself diverges; every successful
+method introduces bias through a prior, whether a Gaussian spectrum, an
+iteration count, a sparsity-promoting penalty, hyperparameters inferred by
+Gibbs sampling, or a denoiser. On natural images, priors that preserve edges
+outperform all practical linear estimators, and a non-local implicit prior
+outperforms all local explicit ones. Across 26 images of seven types, the best prior
+follows the image's gradient statistics: the advantage of total variation over
+Tikhonov falls with the fitted gradient shape (Spearman correlation $-0.87$),
+the hyper-Laplacian wins on the sparsest images, and quadratic priors win on
+near-Gaussian textures.
+
+%=============================================================================
+\appendix
+\section{Preliminaries}\label{app:prelim}
+
+Pixels and frequencies are indexed by $p,\omega\in\{0,\dots,H-1\}\times\{0,\dots,W-1\}$,
+with $\langle\omega,p\rangle = \omega_1p_1/H+\omega_2p_2/W$. The unitary DFT is
+$(\bF\bx)_\omega = N^{-1/2}\sum_p x_p\, e^{-2\pi i\langle\omega,p\rangle}$, so
+$\bF^{H}\bF=\bI$ and $\norm{\bF\bx}=\norm{\bx}$ (Parseval).
+
+\begin{lemma}[Diagonalization of circular convolutions]\label{lem:circulant}
+Let $(\bC\bx)_p=\sum_q c_q x_{p-q}$ with indices taken modulo $(H,W)$. Then
+$\bC=\bF^{H}\diag(\hat c)\bF$ with $\hat c_\omega=\sum_p c_p e^{-2\pi i\langle\omega,p\rangle}$.
+\end{lemma}
+\begin{proof}
+Substituting $r=p-q$,
+\[
+(\bF\bC\bx)_\omega = N^{-1/2}\sum_{p}\sum_{q} c_q x_{p-q} e^{-2\pi i\langle\omega,p\rangle}
+= \Big(\sum_q c_q e^{-2\pi i\langle\omega,q\rangle}\Big)\Big(N^{-1/2}\sum_r x_r e^{-2\pi i\langle\omega,r\rangle}\Big)
+= \hat c_\omega (\bF\bx)_\omega. \qedhere
+\]
+\end{proof}
+
+Consequently circulant operators commute, $\bC^{\top}=\bF^{H}\diag(\bar{\hat c})\bF$
+for real $c$, and $\bC^{\top}\bC=\bF^{H}\diag(\abs{\hat c}^2)\bF$. For the blur,
+$\kappa_\omega=\hat k_\omega$; since $k\ge0$ and $\sum k=1$,
+$\kappa_0=1$ and $\abs{\kappa_\omega}\le\sum_m\abs{k_m}=1$. The forward differences
+$(\bD_h\bx)_p=x_{p+e_2}-x_p$ and $(\bD_v\bx)_p=x_{p+e_1}-x_p$ have
+\begin{equation}\label{eq:delta}
+\delta^h_\omega=e^{2\pi i\omega_2/W}-1,\quad \delta^v_\omega=e^{2\pi i\omega_1/H}-1,\qquad
+\abs{\delta_\omega}^2=4\sin^2\!\frac{\pi\omega_1}{H}+4\sin^2\!\frac{\pi\omega_2}{W},
+\end{equation}
+which vanishes only at $\omega=0$.
+
+\begin{lemma}[White noise in the Fourier domain]\label{lem:white}
+If $\bn\sim\N(\mathbf{0},\sigma^2\bI)$ then $\tilde\bn=\bF\bn$ satisfies
+$\E[\tilde\bn]=\mathbf{0}$ and $\E[\tilde\bn\tilde\bn^{H}]=\sigma^2\bI$.
+\end{lemma}
+\begin{proof}
+$\E[\tilde\bn\tilde\bn^{H}]=\bF\,\E[\bn\bn^{\top}]\bF^{H}=\sigma^2\bF\bF^{H}=\sigma^2\bI$.
+\end{proof}
+
+\begin{lemma}[Circulant normal equations]\label{lem:normal}
+Let $\bL_1,\dots,\bL_B$ be circulant with transfer functions $\ell_{b,\omega}$
+and $c_b\ge0$. If
+$d_\omega:=\abs{\kappa_\omega}^2+\sum_b c_b\abs{\ell_{b,\omega}}^2>0$ for all
+$\omega$, the system
+$\big(\bK^{\top}\bK+\sum_b c_b\bL_b^{\top}\bL_b\big)\bx=\bK^{\top}\by+\sum_b c_b\bL_b^{\top}\bw_b$
+has the unique solution
+\begin{equation}\label{eq:normal}
+(\bF\bx)_\omega = \frac{\bar\kappa_\omega\tilde y_\omega+\sum_b c_b\,\bar\ell_{b,\omega}\tilde w_{b,\omega}}{d_\omega},
+\end{equation}
+computable in $O(N\log N)$ operations.
+\end{lemma}
+\begin{proof}
+Apply $\bF$ to both sides and use \cref{lem:circulant}: the system decouples
+into the scalar equations $d_\omega(\bF\bx)_\omega=\bar\kappa_\omega\tilde y_\omega+\sum_bc_b\bar\ell_{b,\omega}\tilde w_{b,\omega}$.
+\end{proof}
+
+%-----------------------------------------------------------------------------
+\section{Maximum Likelihood and the Inverse Filter}\label{app:ml}
+
+\begin{proposition}\label{prop:ml}
+If $\kappa_\omega\ne0$ for all $\omega$, the ML estimate \eqref{eq:ml} is
+$\hat\bx_{\mathrm{ML}}=\bK^{-1}\by$, i.e.\ $(\bF\hat\bx_{\mathrm{ML}})_\omega=\tilde y_\omega/\kappa_\omega$.
+It is unbiased with
+$\Cov(\hat\bx_{\mathrm{ML}})=\sigma^2(\bK^{\top}\bK)^{-1}$ and
+$\E\norm{\hat\bx_{\mathrm{ML}}-\bx}^2=\sigma^2\sum_\omega\abs{\kappa_\omega}^{-2}$.
+\end{proposition}
+\begin{proof}
+Maximizing $\log p(\by\mid\bx)=-\frac{N}{2}\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\norm{\by-\bK\bx}^2$
+is equivalent to minimizing $\norm{\by-\bK\bx}^2$, whose stationarity condition
+is $\bK^{\top}\bK\bx=\bK^{\top}\by$. The eigenvalues of $\bK^{\top}\bK$ are
+$\abs{\kappa_\omega}^2>0$, so $\bK$ is invertible and $\hat\bx_{\mathrm{ML}}=\bK^{-1}\by=\bx+\bK^{-1}\bn$.
+Hence $\E\hat\bx_{\mathrm{ML}}=\bx$,
+$\Cov(\hat\bx_{\mathrm{ML}})=\sigma^2\bK^{-1}\bK^{-\top}=\sigma^2(\bK^{\top}\bK)^{-1}$,
+and the mean-square error is its trace,
+$\sigma^2\tr\big(\bF^{H}\diag(\abs{\kappa}^{-2})\bF\big)=\sigma^2\sum_\omega\abs{\kappa_\omega}^{-2}$.
+\end{proof}
+
+\begin{proposition}[Cram\'er--Rao bound]\label{prop:crlb}
+The Fisher information of \eqref{eq:model} is $\mathcal I(\bx)=\bK^{\top}\bK/\sigma^2$.
+Every unbiased estimator satisfies $\Cov(\hat\bx)\succeq\sigma^2(\bK^{\top}\bK)^{-1}$,
+and the inverse filter attains this bound.
+\end{proposition}
+\begin{proof}
+The score is $\nabla_{\bx}\log p(\by\mid\bx)=\bK^{\top}(\by-\bK\bx)/\sigma^2=\bK^{\top}\bn/\sigma^2$,
+so $\mathcal I(\bx)=\E[\bK^{\top}\bn\bn^{\top}\bK]/\sigma^4=\bK^{\top}\bK/\sigma^2$.
+The bound $\Cov(\hat\bx)\succeq\mathcal I(\bx)^{-1}$ is the multivariate
+Cram\'er--Rao inequality, and equality holds by \cref{prop:ml}.
+\end{proof}
+
+\begin{remark}
+For a motion kernel, $\abs{\kappa_\omega}$ is small over large sets of
+frequencies, so the bound itself is enormous: no unbiased estimator is useful.
+Since the error $\bK^{-1}\bn$ is independent of $\bx$, the inverse filter has
+the same PSNR on every image when the noise realization is fixed, as observed in
+\cref{tab:results}. Useful estimators must therefore be biased, which is the
+role of the prior.
+\end{remark}
+
+%-----------------------------------------------------------------------------
+\section{The MAP Formulation}\label{app:map}
+
+With the Gibbs prior $p(\bx)\propto\exp(-\beta R(\bx))$, Bayes' rule gives
+\[
+p(\bx\mid\by)\propto\exp\!\Big(-\frac{1}{2\sigma^2}\norm{\by-\bK\bx}^2-\beta R(\bx)\Big).
+\]
+Since $\log$ is increasing and positive scaling preserves minimizers,
+\[
+\hat\bx_{\mathrm{MAP}}=\argmin_{\bx}\Big[\frac{1}{2\sigma^2}\norm{\bK\bx-\by}^2+\beta R(\bx)\Big]
+=\argmin_{\bx}\Big[\frac12\norm{\bK\bx-\by}^2+\lambda R(\bx)\Big],\qquad \lambda=\sigma^2\beta,
+\]
+which is \eqref{eq:map}. Thus $\lambda$ is the ratio of the noise variance to the
+prior scale: noisier data call for a larger $\lambda$. When $\varphi$ in
+\eqref{eq:prior-form} is convex and $\ker\bK\cap\ker\bL=\{\mathbf 0\}$, the
+objective is convex and coercive on the complement of the common null space, so a
+minimizer exists; it is unique when $\varphi$ is strictly convex.
+
+%-----------------------------------------------------------------------------
+\section{Tikhonov Regularization}\label{app:tikhonov}
+
+\begin{proposition}\label{prop:tikhonov}
+For $R(\bx)=\norm{\bD\bx}^2$ the objective
+$J(\bx)=\frac12\norm{\bK\bx-\by}^2+\lambda\norm{\bD\bx}^2$ is strictly convex
+and its unique minimizer is
+\[
+(\bF\hat\bx)_\omega=\frac{\bar\kappa_\omega\tilde y_\omega}{\abs{\kappa_\omega}^2+2\lambda\abs{\delta_\omega}^2}.
+\]
+\end{proposition}
+\begin{proof}
+$\nabla J(\bx)=\bK^{\top}(\bK\bx-\by)+2\lambda\bD^{\top}\bD\bx$, and the Hessian
+$\bK^{\top}\bK+2\lambda\bD^{\top}\bD$ has eigenvalues
+$\abs{\kappa_\omega}^2+2\lambda\abs{\delta_\omega}^2$. These are positive: at
+$\omega=0$, $\abs{\kappa_0}^2=1$, and for $\omega\ne0$, $\abs{\delta_\omega}^2>0$
+by \eqref{eq:delta}. Setting $\nabla J=0$ and applying \cref{lem:normal} with
+$\bw_b=\mathbf 0$ gives the result.
+\end{proof}
+
+\begin{remark}
+Writing $(\bF\hat\bx)_\omega=f_\omega\,\tilde y_\omega/\kappa_\omega$ exhibits the
+filter factors $f_\omega=\abs{\kappa_\omega}^2/(\abs{\kappa_\omega}^2+2\lambda\abs{\delta_\omega}^2)\in[0,1]$,
+which suppress the inverse filter where $\abs{\kappa_\omega}\ll\sqrt{2\lambda}\abs{\delta_\omega}$.
+Under the (improper) Gaussian prior $p(\bx)\propto\exp(-\beta\norm{\bD\bx}^2)$
+the posterior is Gaussian, so the MAP estimate is also the posterior mean. In
+the experiments the same minimizer is computed by the ADMM of \cref{app:admm}
+with $\varphi(t)=t^2$.
+\end{remark}
+
+%-----------------------------------------------------------------------------
+\section{The Wiener Filter}\label{app:wiener}
+
+Let $\bx$ be random with second-moment matrix $\bR_x=\E[\bx\bx^{\top}]$,
+independent of $\bn$.
+
+\begin{proposition}[LMMSE estimator]\label{prop:lmmse}
+The matrix minimizing $\E\norm{\bx-\bG\by}^2$ is
+$\bG^\star=\bR_x\bK^{\top}(\bK\bR_x\bK^{\top}+\sigma^2\bI)^{-1}$.
+\end{proposition}
+\begin{proof}
+The objective is a convex quadratic in $\bG$. By the orthogonality principle,
+$\bG^\star$ makes the error orthogonal to the data:
+$\E[(\bx-\bG\by)\by^{\top}]=\mathbf 0$, i.e.\ $\bR_{xy}=\bG\bR_{yy}$ with
+$\bR_{xy}=\E[\bx(\bK\bx+\bn)^{\top}]=\bR_x\bK^{\top}$ and
+$\bR_{yy}=\bK\bR_x\bK^{\top}+\sigma^2\bI\succ0$.
+\end{proof}
+
+\begin{proposition}[Stationary case]\label{prop:wiener}
+If $\bR_x=\bF^{H}\diag(s)\bF$ with $s_\omega\ge0$, then $\bG^\star=\bF^{H}\diag(g)\bF$ with
+\[
+g_\omega=\frac{\bar\kappa_\omega s_\omega}{\abs{\kappa_\omega}^2s_\omega+\sigma^2},
+\qquad
+\varepsilon_\omega:=\E\big\lvert\tilde x_\omega-g_\omega\tilde y_\omega\big\rvert^2=\frac{s_\omega\sigma^2}{\abs{\kappa_\omega}^2s_\omega+\sigma^2}.
+\]
+\end{proposition}
+\begin{proof}
+All matrices in \cref{prop:lmmse} are diagonal in the Fourier basis, which gives
+$g_\omega$. With $\tilde y_\omega=\kappa_\omega\tilde x_\omega+\tilde n_\omega$
+and \cref{lem:white},
+$\varepsilon_\omega=\abs{1-g_\omega\kappa_\omega}^2s_\omega+\abs{g_\omega}^2\sigma^2$.
+Writing $d=\abs{\kappa_\omega}^2s_\omega+\sigma^2$, we have $1-g_\omega\kappa_\omega=\sigma^2/d$, hence
+$\varepsilon_\omega=\big(s_\omega\sigma^4+\abs{\kappa_\omega}^2s_\omega^2\sigma^2\big)/d^2=s_\omega\sigma^2/d$.
+\end{proof}
+
+\begin{remark}
+(i) $\varepsilon_\omega\le\min\{s_\omega,\sigma^2/\abs{\kappa_\omega}^2\}$: the
+error stays bounded where the inverse filter diverges. (ii) If $\bx$ is
+Gaussian, the posterior is Gaussian, the LMMSE, MMSE and MAP estimates coincide,
+and $\varepsilon_\omega$ equals the Bayesian Cram\'er--Rao bound. (iii) Choosing
+$s_\omega=\sigma^2/(2\lambda\abs{\delta_\omega}^2)$ gives
+$g_\omega=\bar\kappa_\omega/(\abs{\kappa_\omega}^2+2\lambda\abs{\delta_\omega}^2)$,
+the Tikhonov filter of \cref{prop:tikhonov}: Tikhonov regularization is the
+Wiener filter for a spectrum decaying like $\abs{\delta_\omega}^{-2}$, close to
+the empirical $1/\abs{\omega}^2$ decay of natural images. (iv) Because $s$ is a
+second moment rather than a covariance, the estimator is the best \emph{linear}
+(not affine) one; the mean enters through $s_0$.
+\end{remark}
+
+\begin{proposition}[Oracle filter]\label{prop:oracle}
+For a fixed image $\bx$, among shift-invariant filters $\bG=\bF^{H}\diag(g)\bF$
+the noise-averaged error $\E_{\bn}\norm{\bG\by-\bx}^2$ is minimized by
+\[
+g_\omega=\frac{\bar\kappa_\omega\abs{\tilde x_\omega}^2}{\abs{\kappa_\omega}^2\abs{\tilde x_\omega}^2+\sigma^2}.
+\]
+Consequently the Wiener filter with $s_\omega=\abs{\tilde x_\omega}^2$ lower-bounds
+the error of every linear shift-invariant estimator, including the inverse
+filter, Tikhonov, every Wiener filter and every Landweber iterate.
+\end{proposition}
+\begin{proof}
+By Parseval and \cref{lem:white} the error separates over frequencies:
+$\E\abs{g_\omega(\kappa_\omega\tilde x_\omega+\tilde n_\omega)-\tilde x_\omega}^2
+=\abs{g_\omega\kappa_\omega-1}^2\abs{\tilde x_\omega}^2+\abs{g_\omega}^2\sigma^2$.
+This is a convex quadratic in $g_\omega$; setting its Wirtinger derivative with
+respect to $\bar g_\omega$ to zero gives
+$(g_\omega\kappa_\omega-1)\bar\kappa_\omega\abs{\tilde x_\omega}^2+g_\omega\sigma^2=0$,
+whose solution is the stated $g_\omega$. The estimators listed are all of the
+form $\bF^{H}\diag(g)\bF\by$ (for Landweber see \cref{prop:landweber}).
+\end{proof}
+
+\paragraph{Spectrum estimation.} For the practical filter, $s$ is estimated from
+$M$ training images not including the test image: the periodograms are averaged,
+$P_\omega=\frac1{MC}\sum_{m,c}\abs{\tilde x^{(m,c)}_\omega}^2$ over images and
+colour channels, and then averaged over $128$ annuli of constant normalized
+frequency $\abs{\omega}$, giving an isotropic estimate $\hat s_\omega$ that
+reduces the variance of the periodogram.
+
+%-----------------------------------------------------------------------------
+\section{Landweber Iteration}\label{app:landweber}
+
+\begin{proposition}\label{prop:landweber}
+Let $\bx_{k+1}=\bx_k+\tau\bK^{\top}(\by-\bK\bx_k)$ with $\bx_0=\by$, and
+$r_\omega=1-\tau\abs{\kappa_\omega}^2$. For $\kappa_\omega\ne0$,
+\[
+(\bF\bx_k)_\omega=(1-r_\omega^k)\frac{\tilde y_\omega}{\kappa_\omega}+r_\omega^k\tilde y_\omega,
+\]
+and $(\bF\bx_k)_\omega=\tilde y_\omega$ if $\kappa_\omega=0$. If
+$0<\tau<2/\max_\omega\abs{\kappa_\omega}^2$ (here $\tau=1$), then
+$\abs{r_\omega}<1$ wherever $\kappa_\omega\ne0$, and $\bx_k\to\hat\bx_{\mathrm{ML}}$.
+\end{proposition}
+\begin{proof}
+In the Fourier domain the iteration reads
+$\tilde x_{k+1,\omega}=r_\omega\tilde x_{k,\omega}+\tau\bar\kappa_\omega\tilde y_\omega$,
+with fixed point $\tilde y_\omega/\kappa_\omega$. Hence
+$\tilde x_{k,\omega}-\tilde y_\omega/\kappa_\omega=r_\omega^k(\tilde x_{0,\omega}-\tilde y_\omega/\kappa_\omega)$,
+which rearranges to the claim with $\tilde x_{0,\omega}=\tilde y_\omega$. The
+step-size condition gives $\abs{r_\omega}<1$.
+\end{proof}
+
+Substituting $\tilde y_\omega=\kappa_\omega\tilde x_\omega+\tilde n_\omega$ yields
+the error decomposition
+\[
+(\bF\bx_k)_\omega-\tilde x_\omega
+=\underbrace{r_\omega^k(\kappa_\omega-1)\tilde x_\omega}_{\text{bias}}
++\underbrace{\Big(\frac{1-r_\omega^k}{\kappa_\omega}+r_\omega^k\Big)\tilde n_\omega}_{\text{noise}}.
+\]
+The bias decays with $k$, while the noise gain grows towards
+$1/\kappa_\omega$. For $\abs{\kappa_\omega}$ small, $1-r_\omega^k\approx k\tau\abs{\kappa_\omega}^2$,
+so the gain is approximately $k\tau\bar\kappa_\omega$, which matches the Tikhonov
+gain $\bar\kappa_\omega/(2\lambda\abs{\delta_\omega}^2)$ in the same regime with
+$1/(k\tau)$ playing the role of $2\lambda\abs{\delta_\omega}^2$. The mean-square
+error is therefore minimized at a finite $k$ (semi-convergence,
+\cref{fig:semiconv}).
+
+%-----------------------------------------------------------------------------
+\section{Richardson--Lucy as an EM Algorithm}\label{app:rl}
+
+Consider the Poisson model $y_i\sim\Poisson((\bK\bx)_i)$, independent, with
+$\bx\ge0$, $K_{ij}\ge0$ and column sums $\sum_iK_{ij}=1$.
+
+\begin{proposition}\label{prop:rl}
+The EM algorithm for $\max_{\bx\ge0}\log p(\by\mid\bx)$ with complete data
+$z_{ij}\sim\Poisson(K_{ij}x_j)$, $y_i=\sum_jz_{ij}$, is
+$\bx_{k+1}=\bx_k\odot\bK^{\top}(\by\oslash\bK\bx_k)$. Each iterate is non-negative,
+preserves the total intensity $\sum_jx_{k+1,j}=\sum_iy_i$, and does not decrease
+the likelihood.
+\end{proposition}
+\begin{proof}
+\emph{E-step.} Given $y_i$, the vector $(z_{ij})_j$ is multinomial with $y_i$
+trials and probabilities $K_{ij}x_{k,j}/(\bK\bx_k)_i$, so
+$\E[z_{ij}\mid\by,\bx_k]=y_iK_{ij}x_{k,j}/(\bK\bx_k)_i$.
+\emph{M-step.} The expected complete log-likelihood is
+$\sum_{ij}\big(\E[z_{ij}]\log(K_{ij}x_j)-K_{ij}x_j\big)+\text{const}$; setting its
+derivative in $x_j$ to zero gives $x_j=\sum_i\E[z_{ij}]/\sum_iK_{ij}=\sum_i\E[z_{ij}]$.
+Combining the two steps,
+$x_{k+1,j}=x_{k,j}\sum_iK_{ij}y_i/(\bK\bx_k)_i$. Non-negativity is evident;
+summing over $j$ gives $\sum_jx_{k+1,j}=\sum_iy_i\,(\bK\bx_k)_i/(\bK\bx_k)_i=\sum_iy_i$.
+Monotonicity of the likelihood is the general property of EM.
+\end{proof}
+
+\paragraph{Adaptation to Gaussian data.} Gaussian noise can make $\by$ negative.
+Because the kernel is normalized, $\bK\one=\one$, so
+$\by+c\one=\bK(\bx+c\one)+\bn$ for any constant $c$. The iteration is applied to
+$\max(\by+c\one,\epsilon)$ with $c=0.25=5\sigma$, initialized at the same vector,
+and $c$ is subtracted from each iterate. As with Landweber, the iterates approach
+a noise-fitting maximum-likelihood solution and must be stopped early.
+
+%-----------------------------------------------------------------------------
+\section{Unsupervised Wiener--Hunt Deconvolution}\label{app:wh}
+
+The hierarchical model of Orieux et al.~\cite{orieux2010} is
+\begin{gather*}
+\by\mid\bx,\gamma_n\sim\N(\bK\bx,\gamma_n^{-1}\bI),\qquad
+p(\bx\mid\gamma_x)\propto\gamma_x^{(N-1)/2}\exp\!\big(-\tfrac{\gamma_x}{2}\norm{\bC\bx}^2\big),\\
+p(\gamma_n)\propto\gamma_n^{-1},\qquad p(\gamma_x)\propto\gamma_x^{-1},
+\end{gather*}
+where $\bC$ is the circulant discrete Laplacian, with transfer function $c_\omega$,
+$c_0=0$ and $\operatorname{rank}\bC=N-1$.
+
+\begin{proposition}[Full conditionals]\label{prop:gibbs}
+\begin{enumerate}[label=(\alph*)]
+\item $\bx\mid\by,\gamma_n,\gamma_x\sim\N(\bm\mu,\bm\Sigma)$ with
+  $\bm\Sigma=(\gamma_n\bK^{\top}\bK+\gamma_x\bC^{\top}\bC)^{-1}$ and
+  $\bm\mu=\gamma_n\bm\Sigma\bK^{\top}\by$. In the Fourier domain the coefficients
+  are independent with precision $\pi_\omega=\gamma_n\abs{\kappa_\omega}^2+\gamma_x\abs{c_\omega}^2$
+  and mean $\tilde\mu_\omega=\gamma_n\bar\kappa_\omega\tilde y_\omega/\pi_\omega$.
+\item $\gamma_n\mid\bx,\by\sim\GammaDist\!\big(N/2,\;\norm{\by-\bK\bx}^2/2\big)$ (shape, rate).
+\item $\gamma_x\mid\bx\sim\GammaDist\!\big((N-1)/2,\;\norm{\bC\bx}^2/2\big)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Up to terms not involving $\bx$,
+$-\log p(\bx\mid\by,\gamma_n,\gamma_x)=\frac{\gamma_n}{2}\norm{\by-\bK\bx}^2+\frac{\gamma_x}{2}\norm{\bC\bx}^2
+=\frac12\bx^{\top}(\gamma_n\bK^{\top}\bK+\gamma_x\bC^{\top}\bC)\bx-\gamma_n\by^{\top}\bK\bx$.
+Completing the square identifies the Gaussian; the precision matrix is positive
+definite because $\kappa_0=1$, and it is diagonalized by \cref{lem:circulant}.
+(b) $p(\gamma_n\mid\bx,\by)\propto\gamma_n^{N/2}\exp(-\gamma_n\norm{\by-\bK\bx}^2/2)\,\gamma_n^{-1}$,
+a Gamma kernel with shape $N/2$ and rate $\norm{\by-\bK\bx}^2/2$.
+(c) Identical, with the normalizing exponent $(N-1)/2$ of the improper prior.
+\end{proof}
+
+\paragraph{Estimator.} The Gibbs sampler cycles through (a)--(c), starting from
+$\gamma_n=\gamma_x=1$. The posterior mean $\E[\bx\mid\by]$ is estimated by the
+average of the samples of $\bx$ after a burn-in of 15 iterations, stopping when
+the relative change of this running mean falls below $10^{-4}$ (at least 30 and
+at most 200 iterations). Conditionally on the precisions, $\bm\mu$ is a
+Tikhonov solution with the Laplacian penalty and weight $\gamma_x/\gamma_n$; the
+sampler therefore infers the regularization weight from the data and averages
+over its uncertainty.
+
+%-----------------------------------------------------------------------------
+\section{ADMM for Sparsity-Promoting Priors}\label{app:admm}
+
+Consider $\min_{\bx}\frac12\norm{\bK\bx-\by}^2+\lambda\sum_p\varphi(\norm{(\bL\bx)_p})$
+with $\bL$ circulant (bands $\bL_b$). Introducing $\bz=\bL\bx$, the scaled
+augmented Lagrangian with penalty $\rho>0$ is
+\[
+\mathcal L_\rho(\bx,\bz,\bu)=\tfrac12\norm{\bK\bx-\by}^2+\lambda\sum_p\varphi(\norm{\bz_p})
++\tfrac{\rho}{2}\norm{\bL\bx-\bz+\bu}^2-\tfrac{\rho}{2}\norm{\bu}^2,
+\]
+and ADMM~\cite{boyd2011} iterates
+\begin{align}
+\bx^{k+1}&=\argmin_{\bx}\;\tfrac12\norm{\bK\bx-\by}^2+\tfrac{\rho}{2}\norm{\bL\bx-\bz^k+\bu^k}^2, \label{eq:admm-x}\\
+\bz^{k+1}_p&=\argmin_{\bz_p}\;\lambda\varphi(\norm{\bz_p})+\tfrac{\rho}{2}\norm{\bz_p-\bv_p}^2,\qquad \bv=\bL\bx^{k+1}+\bu^k, \label{eq:admm-z}\\
+\bu^{k+1}&=\bu^k+\bL\bx^{k+1}-\bz^{k+1}. \label{eq:admm-u}
+\end{align}
+The $\bx$-step solves
+$(\bK^{\top}\bK+\rho\bL^{\top}\bL)\bx=\bK^{\top}\by+\rho\bL^{\top}(\bz^k-\bu^k)$,
+which \cref{lem:normal} solves exactly with one forward and one inverse FFT per
+band. The $\bz$-step is a proximal map that separates over groups and reduces to
+one dimension:
+
+\begin{lemma}[Proximal map of a radial penalty]\label{lem:radial}
+Let $a>0$, $\bv\in\R^m$, $s=\norm{\bv}$, and
+$t^\star\in\argmin_{t\ge0}\,a\varphi(t)+\frac12(t-s)^2$. Then
+$\bz^\star=t^\star\bv/s$ (with $\bz^\star=\mathbf 0$ if $s=0$) minimizes
+$a\varphi(\norm{\bz})+\frac12\norm{\bz-\bv}^2$.
+\end{lemma}
+\begin{proof}
+Write $\bz=t\bm e$ with $t\ge0$ and $\norm{\bm e}=1$. Then
+$a\varphi(\norm{\bz})+\frac12\norm{\bz-\bv}^2=a\varphi(t)+\frac12\big(t^2-2t\langle\bm e,\bv\rangle+s^2\big)$.
+For every $t\ge0$ this is minimized over $\bm e$ by $\bm e=\bv/s$
+(Cauchy--Schwarz), leaving $a\varphi(t)+\frac12(t-s)^2$.
+\end{proof}
+
+With $a=\lambda/\rho$, the scalar minimizers are as follows.
+
+\begin{proposition}[Scalar proximal maps]\label{prop:prox}
+For $s\ge0$:
+\begin{enumerate}[label=(\roman*)]
+\item Tikhonov, $\varphi(t)=t^2$: $t^\star=s/(1+2a)$.
+\item Total variation, $\varphi(t)=t$: $t^\star=\max(s-a,0)$.
+\item Huber, $\varphi_\delta$: $t^\star=s\delta/(\delta+a)$ if $s\le\delta+a$, and $t^\star=s-a$ otherwise.
+\item Wavelet $\ell_1$ (groups of size one): $z^\star=\sign(v)\max(\abs v-a,0)$
+  on detail bands and $z^\star=v$ on the approximation band.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Each objective $f(t)=a\varphi(t)+\frac12(t-s)^2$ is convex. (i) $f'(t)=2at+t-s=0$.
+(ii) For $t>0$, $f'(t)=a+t-s$, which vanishes at $s-a$ if $s>a$; otherwise $f$
+is increasing on $(0,\infty)$ and the minimum is at $0$. (iii) $\varphi_\delta$
+is $C^1$, so $f$ has a unique stationary point. On $[0,\delta]$,
+$f'(t)=at/\delta+t-s$ vanishes at $s\delta/(\delta+a)$, which lies in
+$[0,\delta]$ if and only if $s\le\delta+a$; on $(\delta,\infty)$, $f'(t)=a+t-s$
+vanishes at $s-a$, which exceeds $\delta$ if and only if $s>\delta+a$.
+(iv) is (ii) applied coordinatewise with $\abs{\cdot}$, and the identity where
+$\varphi\equiv0$.
+\end{proof}
+
+\begin{proposition}[Hyper-Laplacian proximal map]\label{prop:hyper}
+Let $0<p<1$, $f(t)=at^{p}+\frac12(t-s)^2$ on $t\ge0$ and
+$\bar t=(ap(1-p))^{1/(2-p)}$. Then $f$ is concave on $(0,\bar t\,]$ and convex
+on $[\bar t,\infty)$; $f'$ has at most one root $t^\circ$ in $[\bar t,\infty)$,
+which lies in $[\bar t,s)$; and the global minimizer is $0$ or $t^\circ$,
+whichever gives the smaller value of $f$. Newton's method on $f'$ started at
+$\max(s,\bar t)$ decreases monotonically to $t^\circ$ when it exists.
+\end{proposition}
+\begin{proof}
+$f''(t)=1-ap(1-p)t^{p-2}$ is increasing and vanishes at $\bar t$, which gives the
+concave--convex split. On $(0,\bar t\,]$, $f''\le0$, so any interior minimizer
+lies in $[\bar t,\infty)$, where $f'$ is increasing; moreover
+$f'''(t)=ap(1-p)(2-p)t^{p-3}>0$, so $f'$ is convex there. Since
+$f'(s)=aps^{p-1}>0$, a root of $f'$ in $[\bar t,\infty)$, if any, is unique and
+lies below $s$. Newton's method applied to an increasing convex function from a
+point to the right of its root produces a monotonically decreasing sequence
+converging to the root. If no root exists, then $f'>0$ on $[\bar t,\infty)$,
+and on $(0,\bar t\,]$ $f'$ decreases from $+\infty$ (as $t\to0^+$) to
+$f'(\bar t)>0$; thus $f$ is increasing on $(0,\infty)$ and the minimizer is $0$.
+Otherwise the minimizer is the better of the boundary point $0$ and the unique
+interior local minimizer $t^\circ$.
+\end{proof}
+
+In the implementation, ten Newton steps are taken with iterates clamped to
+$[\bar t,\infty)$, and $f(t^\circ)$ is compared with $f(0)=s^2/2$.
+
+\paragraph{Undecimated Haar frame.} Let $\ell_s(\theta)=\frac12(1+e^{-i\theta s})$
+and $h_s(\theta)=\frac12(1-e^{-i\theta s})$ with $s=2^j$ at level $j$, and let
+$A_0\equiv1$, $A_{j+1}=A_j\,\ell_s(\theta_1)\ell_s(\theta_2)$, where
+$\theta_1=2\pi\omega_1/H$, $\theta_2=2\pi\omega_2/W$. The frame $\bW$ has, at each
+level $j<J$, the three detail bands
+$A_j\ell_s(\theta_1)h_s(\theta_2)$, $A_jh_s(\theta_1)\ell_s(\theta_2)$,
+$A_jh_s(\theta_1)h_s(\theta_2)$, and finally the approximation band $A_J$.
+
+\begin{proposition}[Parseval property]\label{prop:parseval}
+The squared magnitudes of the $3J+1$ band transfer functions sum to one at every
+frequency; hence $\bW^{\top}\bW=\bI$ and the $\bx$-step denominator in
+\eqref{eq:normal} is $\abs{\kappa_\omega}^2+\rho$.
+\end{proposition}
+\begin{proof}
+$\abs{\ell_s(\theta)}^2+\abs{h_s(\theta)}^2=\frac14\big(\abs{1+e^{-i\theta s}}^2+\abs{1-e^{-i\theta s}}^2\big)
+=\frac14\big((2+2\cos\theta s)+(2-2\cos\theta s)\big)=1$. Therefore, at level $j$,
+the three detail bands and $A_{j+1}$ have squared magnitudes summing to
+$\abs{A_j}^2\big(\abs{\ell_s(\theta_1)}^2+\abs{h_s(\theta_1)}^2\big)\big(\abs{\ell_s(\theta_2)}^2+\abs{h_s(\theta_2)}^2\big)=\abs{A_j}^2$.
+Telescoping from $\abs{A_0}^2=1$ gives the claim, and
+$\bW^{\top}\bW=\bF^{H}\diag\big(\sum_b\abs{w_{b,\omega}}^2\big)\bF=\bI$.
+\end{proof}
+
+\paragraph{Convergence and continuation.} For the convex penalties
+(Tikhonov, Huber, total variation, wavelet $\ell_1$), the objective is closed,
+proper and convex and the $\bx$-step has a unique solution, so ADMM converges
+for every $\rho>0$~\cite{boyd2011}. For the nonconvex hyper-Laplacian there is
+no general guarantee, and with a fixed $\rho$ the iterates were observed to
+oscillate. The penalty is therefore increased geometrically,
+$\rho_{k+1}=\min(\gamma\rho_k,\rho_{\max})$ with $\gamma=1.05$ and
+$\rho_{\max}=10^{4}\lambda$, and the scaled dual variable is rescaled,
+$\bu\leftarrow(\rho_k/\rho_{k+1})\bu$, so that the unscaled multiplier
+$\rho\bu$ is unchanged. As $\rho\to\infty$ the constraint $\bz=\bL\bx$ is
+enforced and the scheme becomes the half-quadratic penalty method of Krishnan
+and Fergus~\cite{krishnan2009}. Iterations stop when
+$\norm{\bx^{k+1}-\bx^k}/\norm{\bx^k}<10^{-5}$.
+
+%-----------------------------------------------------------------------------
+\section{Plug-and-Play Half-Quadratic Splitting}\label{app:pnp}
+
+Write the MAP objective as $\frac{1}{2\sigma^2}\norm{\bK\bx-\by}^2+R(\bx)$ and
+introduce an auxiliary variable $\bz$ with a quadratic coupling of weight
+$\tilde\mu_k$:
+\begin{align*}
+\bx_k&=\argmin_{\bx}\;\tfrac{1}{2\sigma^2}\norm{\bK\bx-\by}^2+\tfrac{\tilde\mu_k}{2}\norm{\bx-\bz_{k-1}}^2
+      =(\bK^{\top}\bK+\mu_k\bI)^{-1}(\bK^{\top}\by+\mu_k\bz_{k-1}),\quad \mu_k=\sigma^2\tilde\mu_k,\\
+\bz_k&=\argmin_{\bz}\;\tfrac{\tilde\mu_k}{2}\norm{\bz-\bx_k}^2+R(\bz)=\prox_{R/\tilde\mu_k}(\bx_k).
+\end{align*}
+The $\bz$-step is exactly the MAP estimate of $\bz$ from the noisy observation
+$\bx_k=\bz+\bm e$, $\bm e\sim\N(\mathbf 0,\sigma_k^2\bI)$, $\sigma_k^2=1/\tilde\mu_k$,
+under the prior $\propto e^{-R}$, i.e.\ a Gaussian denoising problem.
+Plug-and-play~\cite{venkatakrishnan2013} replaces this step by an off-the-shelf
+denoiser $\mathcal D_{\sigma_k}$, here non-local means~\cite{buades2005}:
+\[
+\mathcal D_{\sigma_k}(\bx)_p=\frac{\sum_{q\in\mathcal S_p}w_{pq}x_q}{\sum_{q\in\mathcal S_p}w_{pq}},\qquad
+w_{pq}=\exp\!\Big(-\frac{\max\big(d^2(P_p,P_q)-2\sigma_k^2,\,0\big)}{h^2}\Big),
+\]
+where $d^2$ is the mean squared difference between the $5\times5$ patches
+$P_p,P_q$, $\mathcal S_p$ is a $13\times13$ search window and $h=0.8\sigma_k$.
+Following~\cite{zhang2022}, $\sigma_k$ decreases geometrically over 24 iterations
+from $\sigma_{\max}=0.2$ to $\sigma_{\mathrm{end}}$, and
+$\mu_k=\alpha\sigma^2/\sigma_k^2$, where $\alpha=1$ corresponds to the exact
+splitting and $\alpha$ is tuned. The $\bx$-step is given by \cref{lem:normal}:
+$(\bF\bx_k)_\omega=(\bar\kappa_\omega\tilde y_\omega+\mu_k\tilde z_{k-1,\omega})/(\abs{\kappa_\omega}^2+\mu_k)$,
+and the output is $\bz_K$. Ending the schedule at $\sigma_{\mathrm{end}}=2\sigma$
+rather than $\sigma$ prevented noise amplified by the final least-squares steps
+from passing through the denoiser. No explicit $R$ is associated with the
+denoiser, and convergence is not guaranteed in general.
+
+%-----------------------------------------------------------------------------
+\section{Gradient Statistics of an Image}\label{app:ggd}
+
+To relate an image to the priors above, its pixel differences
+$g\in\{(\bD_h\bx)_p,(\bD_v\bx)_p\}$ are modelled by a generalized Gaussian density
+\[
+f(g;\alpha,p)=\frac{p}{2\alpha\Gamma(1/p)}\exp\!\Big(-\Big(\frac{\abs g}{\alpha}\Big)^{p}\Big),
+\]
+whose negative logarithm is proportional to $\abs g^{p}$: $p=2$ corresponds to
+the Tikhonov prior, $p=1$ to total variation and $p<1$ to the hyper-Laplacian.
+
+\begin{proposition}\label{prop:ggd}
+$\E\abs g^{r}=\alpha^{r}\Gamma\big(\tfrac{r+1}{p}\big)/\Gamma\big(\tfrac1p\big)$, so
+\[
+\varrho(p):=\frac{(\E\abs g)^2}{\E g^2}=\frac{\Gamma(2/p)^2}{\Gamma(1/p)\,\Gamma(3/p)},
+\]
+which does not depend on the scale $\alpha$, with $\varrho(1)=1/2$,
+$\varrho(2)=2/\pi$ and $\varrho(p)\to3/4$ as $p\to\infty$.
+\end{proposition}
+\begin{proof}
+By symmetry and the substitution $u=(g/\alpha)^{p}$,
+$\E\abs g^{r}=\frac{p}{\alpha\Gamma(1/p)}\int_0^\infty g^{r}e^{-(g/\alpha)^{p}}dg
+=\frac{\alpha^{r}}{\Gamma(1/p)}\int_0^\infty u^{(r+1)/p-1}e^{-u}du
+=\alpha^{r}\frac{\Gamma((r+1)/p)}{\Gamma(1/p)}$. Taking $r=1,2$ gives $\varrho(p)$.
+For $p=1$: $\Gamma(2)^2/(\Gamma(1)\Gamma(3))=1/2$. For $p=2$:
+$\Gamma(1)^2/(\Gamma(\frac12)\Gamma(\frac32))=1/(\sqrt\pi\cdot\sqrt\pi/2)=2/\pi$.
+As $p\to\infty$ the density tends to the uniform law on $[-\alpha,\alpha]$, for
+which $(\E\abs g)^2/\E g^2=(\alpha/2)^2/(\alpha^2/3)=3/4$.
+\end{proof}
+
+The shape is estimated by moment matching: the empirical ratio
+$\hat\varrho=(\frac1M\sum\abs{g_i})^2/(\frac1M\sum g_i^2)$ is computed from the
+clean image and $\hat p=\varrho^{-1}(\hat\varrho)$ is found by Brent's method on
+$[0.05,10]$, $\varrho$ being increasing in $p$.
+
+%=============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{rof1992}
+L.~I. Rudin, S.~Osher, and E.~Fatemi, ``Nonlinear total variation based noise
+removal algorithms,'' \emph{Physica D}, vol.~60, pp.~259--268, 1992.
+
+\bibitem{tikhonov1977}
+A.~N. Tikhonov and V.~Y. Arsenin, \emph{Solutions of Ill-Posed Problems}.
+Washington, DC: Winston, 1977.
+
+\bibitem{wiener1949}
+N.~Wiener, \emph{Extrapolation, Interpolation, and Smoothing of Stationary Time
+Series}. Cambridge, MA: MIT Press, 1949.
+
+\bibitem{kay1993}
+S.~M. Kay, \emph{Fundamentals of Statistical Signal Processing, Vol.~I:
+Estimation Theory}. Prentice Hall, 1993.
+
+\bibitem{barshalom2001}
+Y.~Bar-Shalom, X.~R. Li, and T.~Kirubarajan, \emph{Estimation with Applications
+to Tracking and Navigation}. New York: Wiley, 2001.
+
+\bibitem{landweber1951}
+L.~Landweber, ``An iteration formula for Fredholm integral equations of the
+first kind,'' \emph{American Journal of Mathematics}, vol.~73, no.~3,
+pp.~615--624, 1951.
+
+\bibitem{richardson1972}
+W.~H. Richardson, ``Bayesian-based iterative method of image restoration,''
+\emph{Journal of the Optical Society of America}, vol.~62, no.~1, pp.~55--59, 1972.
+
+\bibitem{lucy1974}
+L.~B. Lucy, ``An iterative technique for the rectification of observed
+distributions,'' \emph{The Astronomical Journal}, vol.~79, pp.~745--754, 1974.
+
+\bibitem{orieux2010}
+F.~Orieux, J.-F. Giovannelli, and T.~Rodet, ``Bayesian estimation of
+regularization and point spread function parameters for Wiener--Hunt
+deconvolution,'' \emph{Journal of the Optical Society of America A}, vol.~27,
+no.~7, pp.~1593--1607, 2010.
+
+\bibitem{huber1964}
+P.~J. Huber, ``Robust estimation of a location parameter,'' \emph{The Annals of
+Mathematical Statistics}, vol.~35, no.~1, pp.~73--101, 1964.
+
+\bibitem{krishnan2009}
+D.~Krishnan and R.~Fergus, ``Fast image deconvolution using hyper-Laplacian
+priors,'' in \emph{Advances in Neural Information Processing Systems}, 2009.
+
+\bibitem{mallat2009}
+S.~Mallat, \emph{A Wavelet Tour of Signal Processing}, 3rd~ed. Academic Press, 2009.
+
+\bibitem{boyd2011}
+S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato, and J.~Eckstein, ``Distributed
+optimization and statistical learning via the alternating direction method of
+multipliers,'' \emph{Foundations and Trends in Machine Learning}, vol.~3, no.~1,
+pp.~1--122, 2011.
+
+\bibitem{buades2005}
+A.~Buades, B.~Coll, and J.-M. Morel, ``A non-local algorithm for image
+denoising,'' in \emph{Proc.\ IEEE Conference on Computer Vision and Pattern
+Recognition}, 2005.
+
+\bibitem{venkatakrishnan2013}
+S.~V. Venkatakrishnan, C.~A. Bouman, and B.~Wohlberg, ``Plug-and-play priors for
+model based reconstruction,'' in \emph{Proc.\ IEEE Global Conference on Signal
+and Information Processing}, 2013.
+
+\bibitem{zhang2022}
+K.~Zhang, Y.~Li, W.~Zuo, L.~Zhang, L.~Van~Gool, and R.~Timofte, ``Plug-and-play
+image restoration with deep denoiser prior,'' \emph{IEEE Transactions on Pattern
+Analysis and Machine Intelligence}, vol.~44, no.~10, pp.~6360--6376, 2022.
+
+\bibitem{levin2009}
+A.~Levin, Y.~Weiss, F.~Durand, and W.~T. Freeman, ``Understanding and evaluating
+blind deconvolution algorithms,'' in \emph{Proc.\ IEEE Conference on Computer
+Vision and Pattern Recognition}, 2009.
+
+\bibitem{chambolle2010}
+A.~Chambolle, V.~Caselles, D.~Cremers, M.~Novaga, and T.~Pock, ``An introduction
+to total variation for image analysis,'' in \emph{Theoretical Foundations and
+Numerical Methods for Sparse Recovery}, De Gruyter, 2010.
+
+\bibitem{skimage}
+S.~van der Walt \emph{et al.}, ``scikit-image: image processing in Python,''
+\emph{PeerJ}, vol.~2, e453, 2014.
+
+\end{thebibliography}
+
+\end{document}

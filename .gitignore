@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+
+# Third-party data: DeepInverse downloads Set3C and the Levin et al. kernels on first use,
+# and prepare_image_types.py rebuilds the image-type test set.
+datasets/
+degradations/
+
+# Per-image reconstructions and caches (large; the scripts regenerate them)
+results/methods/*/
+results/image_types/*/
+
+# LaTeX build output
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

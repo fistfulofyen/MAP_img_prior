@@ -1,0 +1,13 @@
+method,family,psnr,ssim,time
+Plug-and-play (NLM),Plug-and-play,23.5175,0.7672,1.439
+"Wiener, oracle spectrum",Linear (Gaussian prior),22.2167,0.6519,0.004
+Huber,"MAP, sparse prior",22.1296,0.6974,0.701
+Total variation,"MAP, sparse prior",22.1167,0.7004,0.943
+Hyper-Laplacian,"MAP, sparse prior",21.5156,0.6952,7.946
+"Wiener, estimated spectrum",Linear (Gaussian prior),21.2296,0.6044,0.007
+Tikhonov,Linear (Gaussian prior),21.1797,0.5925,0.383
+Unsupervised Wiener–Hunt,Hierarchical Bayes,20.8325,0.5721,0.172
+Wavelet ℓ1 (Haar),"MAP, sparse prior",20.5784,0.6505,9.261
+Landweber,"ML, stopped early",18.8102,0.4419,0.573
+Richardson–Lucy,"ML, stopped early",18.7452,0.4406,0.852
+Inverse filter (ML),Linear (Gaussian prior),-1.0569,0.0492,0.003

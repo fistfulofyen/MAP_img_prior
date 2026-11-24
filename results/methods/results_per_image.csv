@@ -1,0 +1,37 @@
+image,method,family,parameter,psnr,ssim,time
+butterfly,Inverse filter (ML),Linear (Gaussian prior),,-1.0569,0.0503,0.003
+butterfly,"Wiener, estimated spectrum",Linear (Gaussian prior),,20.8719,0.5806,0.007
+butterfly,"Wiener, oracle spectrum",Linear (Gaussian prior),,21.6125,0.6096,0.004
+butterfly,Tikhonov,Linear (Gaussian prior),λ = 2.2e-02,20.3756,0.5317,0.381
+butterfly,Landweber,"ML, stopped early",stopped at iteration 9,17.9546,0.3889,0.565
+butterfly,Richardson–Lucy,"ML, stopped early",stopped at iteration 8,17.9460,0.3906,0.832
+butterfly,Unsupervised Wiener–Hunt,Hierarchical Bayes,,20.4842,0.5375,0.168
+butterfly,Huber,"MAP, sparse prior",λ = 6.8e-03,21.8958,0.6868,0.657
+butterfly,Total variation,"MAP, sparse prior",λ = 6.8e-03,21.9622,0.6955,0.954
+butterfly,Hyper-Laplacian,"MAP, sparse prior",λ = 6.8e-03,21.7085,0.7191,8.221
+butterfly,Wavelet ℓ1 (Haar),"MAP, sparse prior",λ = 5.4e-03,19.9772,0.6431,10.293
+butterfly,Plug-and-play (NLM),Plug-and-play,strength 0.2,23.6800,0.7972,1.454
+leaves,Inverse filter (ML),Linear (Gaussian prior),,-1.0569,0.0707,0.003
+leaves,"Wiener, estimated spectrum",Linear (Gaussian prior),,20.0600,0.6792,0.007
+leaves,"Wiener, oracle spectrum",Linear (Gaussian prior),,21.0938,0.7081,0.005
+leaves,Tikhonov,Linear (Gaussian prior),λ = 2.2e-02,19.8966,0.6532,0.371
+leaves,Landweber,"ML, stopped early",stopped at iteration 10,17.6376,0.5333,0.607
+leaves,Richardson–Lucy,"ML, stopped early",stopped at iteration 10,17.4407,0.5286,0.888
+leaves,Unsupervised Wiener–Hunt,Hierarchical Bayes,,19.9015,0.6591,0.197
+leaves,Huber,"MAP, sparse prior",λ = 6.8e-03,20.7999,0.7440,0.724
+leaves,Total variation,"MAP, sparse prior",λ = 6.8e-03,20.8106,0.7518,0.781
+leaves,Hyper-Laplacian,"MAP, sparse prior",λ = 4.6e-03,20.2299,0.7612,6.691
+leaves,Wavelet ℓ1 (Haar),"MAP, sparse prior",λ = 5.4e-03,18.8185,0.6841,7.668
+leaves,Plug-and-play (NLM),Plug-and-play,strength 0.2,22.8669,0.8369,1.450
+starfish,Inverse filter (ML),Linear (Gaussian prior),,-1.0569,0.0268,0.003
+starfish,"Wiener, estimated spectrum",Linear (Gaussian prior),,22.7570,0.5535,0.006
+starfish,"Wiener, oracle spectrum",Linear (Gaussian prior),,23.9440,0.6381,0.004
+starfish,Tikhonov,Linear (Gaussian prior),λ = 4.6e-02,23.2668,0.5926,0.396
+starfish,Landweber,"ML, stopped early",stopped at iteration 5,20.8383,0.4035,0.547
+starfish,Richardson–Lucy,"ML, stopped early",stopped at iteration 5,20.8488,0.4027,0.837
+starfish,Unsupervised Wiener–Hunt,Hierarchical Bayes,,22.1119,0.5198,0.150
+starfish,Huber,"MAP, sparse prior",λ = 1.0e-02,23.6932,0.6614,0.722
+starfish,Total variation,"MAP, sparse prior",λ = 1.0e-02,23.5773,0.6540,1.092
+starfish,Hyper-Laplacian,"MAP, sparse prior",λ = 6.8e-03,22.6084,0.6053,8.926
+starfish,Wavelet ℓ1 (Haar),"MAP, sparse prior",λ = 5.4e-03,22.9394,0.6242,9.822
+starfish,Plug-and-play (NLM),Plug-and-play,strength 0.15,24.0057,0.6674,1.412

@@ -1,0 +1,8 @@
+category,images,mean_gradient_shape_p,best,best_gain_db,runner_up,runner_up_gain_db,oracle_wiener_gain_db
+Piecewise-constant,4,0.183,Hyper-Laplacian,9.3082,Total variation,8.4377,4.5938
+Text and documents,2,0.478,Total variation,4.7058,Huber,4.6404,5.3726
+Natural photos,7,0.461,Plug-and-play (NLM),4.7421,Huber,4.5881,4.4060
+Textures,4,0.821,Huber,3.2848,Total variation,3.2386,4.2306
+Smooth shading and portraits,3,0.404,Total variation,6.3691,Plug-and-play (NLM),6.3067,5.6948
+Microscopy and medical,4,0.559,Huber,6.4087,Total variation,6.3074,5.9081
+Astronomy,2,0.231,Hyper-Laplacian,7.4842,Total variation,7.2510,5.7139

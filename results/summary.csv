@@ -1,0 +1,5 @@
+prior,best_lambda,psnr_db,iterations,time_s
+Tikhonov,0.0221222,20.3811,40,0.395
+Huber,0.00853168,21.8529,72,0.793
+Total variation,0.00853168,21.9594,108,1.093
+Hyper-Laplacian,0.00621017,21.7700,180,7.314

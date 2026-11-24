@@ -1,0 +1,339 @@
+category,image,gradient_shape_p,method,parameter,psnr,ssim,gain_over_input,time_s
+piecewise_constant,blobs,0.166,Blurred input,,16.8182,0.3158,0,
+piecewise_constant,blobs,0.166,Inverse filter (ML),,-0.9959,0.0505,-17.8141,0.005
+piecewise_constant,blobs,0.166,"Wiener, estimated spectrum",,20.4002,0.5556,3.5819,0.007
+piecewise_constant,blobs,0.166,"Wiener, oracle spectrum",,20.9889,0.5187,4.1707,0.005
+piecewise_constant,blobs,0.166,Tikhonov,λ = 3.2e-02,20.4144,0.4965,3.5962,0.240
+piecewise_constant,blobs,0.166,Landweber,stopped at iteration 8,18.5932,0.3590,1.7750,0.298
+piecewise_constant,blobs,0.166,Richardson–Lucy,stopped at iteration 7,18.5763,0.3660,1.7580,0.569
+piecewise_constant,blobs,0.166,Unsupervised Wiener–Hunt,,19.9227,0.4445,3.1045,0.087
+piecewise_constant,blobs,0.166,Huber,λ = 1.0e-02,24.3681,0.8462,7.5499,0.513
+piecewise_constant,blobs,0.166,Total variation,λ = 1.5e-02,24.9830,0.9130,8.1647,0.805
+piecewise_constant,blobs,0.166,Hyper-Laplacian,λ = 1.0e-02,27.1372,0.9590,10.3190,7.134
+piecewise_constant,blobs,0.166,Wavelet ℓ1 (Haar),λ = 5.4e-03,23.2969,0.8667,6.4787,2.903
+piecewise_constant,blobs,0.166,Plug-and-play (NLM),strength 0.3,24.5686,0.9226,7.7504,1.258
+piecewise_constant,horse,0.152,Blurred input,,17.8414,0.3784,0,
+piecewise_constant,horse,0.152,Inverse filter (ML),,-0.9959,0.0283,-18.8373,0.003
+piecewise_constant,horse,0.152,"Wiener, estimated spectrum",,22.3540,0.6406,4.5126,0.008
+piecewise_constant,horse,0.152,"Wiener, oracle spectrum",,23.1928,0.6112,5.3514,0.004
+piecewise_constant,horse,0.152,Tikhonov,λ = 3.2e-02,22.1894,0.5465,4.3481,0.271
+piecewise_constant,horse,0.152,Landweber,stopped at iteration 7,19.9652,0.3723,2.1238,0.328
+piecewise_constant,horse,0.152,Richardson–Lucy,stopped at iteration 6,19.9560,0.3908,2.1146,0.552
+piecewise_constant,horse,0.152,Unsupervised Wiener–Hunt,,21.1507,0.4569,3.3093,0.053
+piecewise_constant,horse,0.152,Huber,λ = 1.5e-02,28.9441,0.9013,11.1027,0.619
+piecewise_constant,horse,0.152,Total variation,λ = 1.5e-02,29.5869,0.9525,11.7455,0.987
+piecewise_constant,horse,0.152,Hyper-Laplacian,λ = 1.5e-02,30.3169,0.9836,12.4756,5.810
+piecewise_constant,horse,0.152,Wavelet ℓ1 (Haar),λ = 5.4e-03,28.0101,0.9536,10.1687,2.274
+piecewise_constant,horse,0.152,Plug-and-play (NLM),strength 0.5333333333333334,29.5736,0.7664,11.7323,1.107
+piecewise_constant,logo,0.258,Blurred input,,22.4839,0.3511,0,
+piecewise_constant,logo,0.258,Inverse filter (ML),,-0.9959,0.0132,-23.4798,0.004
+piecewise_constant,logo,0.258,"Wiener, estimated spectrum",,25.7673,0.6202,3.2834,0.009
+piecewise_constant,logo,0.258,"Wiener, oracle spectrum",,26.8995,0.7416,4.4156,0.004
+piecewise_constant,logo,0.258,Tikhonov,λ = 1.0e-01,26.3297,0.7107,3.8458,0.238
+piecewise_constant,logo,0.258,Landweber,stopped at iteration 2,22.9104,0.3782,0.4265,0.348
+piecewise_constant,logo,0.258,Richardson–Lucy,stopped at iteration 2,22.9209,0.3791,0.4370,0.555
+piecewise_constant,logo,0.258,Unsupervised Wiener–Hunt,,23.4482,0.4774,0.9644,0.058
+piecewise_constant,logo,0.258,Huber,λ = 1.0e-02,27.3736,0.8058,4.8897,0.273
+piecewise_constant,logo,0.258,Total variation,λ = 1.0e-02,27.5715,0.8348,5.0876,0.798
+piecewise_constant,logo,0.258,Hyper-Laplacian,λ = 6.8e-03,26.9206,0.8295,4.4367,7.108
+piecewise_constant,logo,0.258,Wavelet ℓ1 (Haar),λ = 5.4e-03,26.7347,0.8208,4.2508,2.578
+piecewise_constant,logo,0.258,Plug-and-play (NLM),strength 0.2,26.3414,0.8229,3.8575,1.155
+piecewise_constant,phantom,0.156,Blurred input,,18.6851,0.2107,0,
+piecewise_constant,phantom,0.156,Inverse filter (ML),,-0.9959,0.0231,-19.6810,0.002
+piecewise_constant,phantom,0.156,"Wiener, estimated spectrum",,22.5832,0.4767,3.8982,0.009
+piecewise_constant,phantom,0.156,"Wiener, oracle spectrum",,23.1226,0.4638,4.4375,0.004
+piecewise_constant,phantom,0.156,Tikhonov,λ = 4.6e-02,22.3158,0.4462,3.6307,0.270
+piecewise_constant,phantom,0.156,Landweber,stopped at iteration 6,19.9654,0.2094,1.2804,0.345
+piecewise_constant,phantom,0.156,Richardson–Lucy,stopped at iteration 6,20.5268,0.2168,1.8417,0.570
+piecewise_constant,phantom,0.156,Unsupervised Wiener–Hunt,,21.6379,0.3074,2.9529,0.056
+piecewise_constant,phantom,0.156,Huber,λ = 1.0e-02,26.8993,0.7809,8.2143,0.769
+piecewise_constant,phantom,0.156,Total variation,λ = 1.0e-02,27.4382,0.8752,8.7531,1.369
+piecewise_constant,phantom,0.156,Hyper-Laplacian,λ = 6.8e-03,28.6865,0.9631,10.0014,8.762
+piecewise_constant,phantom,0.156,Wavelet ℓ1 (Haar),λ = 5.4e-03,24.8095,0.9084,6.1245,5.105
+piecewise_constant,phantom,0.156,Plug-and-play (NLM),strength 0.4,28.4964,0.5155,9.8113,1.141
+text,page,0.392,Blurred input,,16.8784,0.2275,0,
+text,page,0.392,Inverse filter (ML),,-0.9959,0.0481,-17.8743,0.002
+text,page,0.392,"Wiener, estimated spectrum",,19.8570,0.5235,2.9786,0.007
+text,page,0.392,"Wiener, oracle spectrum",,21.6362,0.5115,4.7578,0.003
+text,page,0.392,Tikhonov,λ = 2.2e-02,20.1799,0.4411,3.3015,0.220
+text,page,0.392,Landweber,stopped at iteration 9,18.5239,0.3247,1.6455,0.318
+text,page,0.392,Richardson–Lucy,stopped at iteration 8,18.3261,0.3139,1.4477,0.521
+text,page,0.392,Unsupervised Wiener–Hunt,,19.6994,0.4256,2.8210,0.053
+text,page,0.392,Huber,λ = 6.8e-03,21.2837,0.6634,4.4053,0.386
+text,page,0.392,Total variation,λ = 6.8e-03,21.3220,0.6852,4.4436,0.543
+text,page,0.392,Hyper-Laplacian,λ = 4.6e-03,21.1234,0.7351,4.2450,6.321
+text,page,0.392,Wavelet ℓ1 (Haar),λ = 3.9e-03,20.5914,0.6189,3.7130,2.222
+text,page,0.392,Plug-and-play (NLM),strength 0.2,21.3403,0.7667,4.4619,1.229
+text,text,0.563,Blurred input,,22.3138,0.2733,0,
+text,text,0.563,Inverse filter (ML),,-0.9959,0.0124,-23.3096,0.003
+text,text,0.563,"Wiener, estimated spectrum",,26.2818,0.5791,3.9680,0.009
+text,text,0.563,"Wiener, oracle spectrum",,28.3011,0.7269,5.9874,0.003
+text,text,0.563,Tikhonov,λ = 1.0e-01,26.6779,0.6512,4.3641,0.237
+text,text,0.563,Landweber,stopped at iteration 3,22.7984,0.3060,0.4847,0.329
+text,text,0.563,Richardson–Lucy,stopped at iteration 3,22.7482,0.3028,0.4345,0.545
+text,text,0.563,Unsupervised Wiener–Hunt,,23.9281,0.4527,1.6144,0.064
+text,text,0.563,Huber,λ = 1.0e-02,27.1893,0.7214,4.8756,0.286
+text,text,0.563,Total variation,λ = 1.0e-02,27.2819,0.7353,4.9681,0.650
+text,text,0.563,Hyper-Laplacian,λ = 6.8e-03,26.4139,0.7130,4.1001,5.819
+text,text,0.563,Wavelet ℓ1 (Haar),λ = 5.4e-03,26.2766,0.7099,3.9629,3.436
+text,text,0.563,Plug-and-play (NLM),strength 0.2,26.9829,0.7354,4.6692,1.382
+natural,butterfly,0.383,Blurred input,,16.1082,0.2985,0,
+natural,butterfly,0.383,Inverse filter (ML),,-0.9959,0.0530,-17.1041,0.004
+natural,butterfly,0.383,"Wiener, estimated spectrum",,20.2760,0.6007,4.1679,0.009
+natural,butterfly,0.383,"Wiener, oracle spectrum",,21.5257,0.6160,5.4175,0.005
+natural,butterfly,0.383,Tikhonov,λ = 2.2e-02,20.2825,0.5402,4.1744,0.237
+natural,butterfly,0.383,Landweber,stopped at iteration 9,17.8396,0.3963,1.7314,0.332
+natural,butterfly,0.383,Richardson–Lucy,stopped at iteration 9,17.7942,0.3957,1.6860,0.549
+natural,butterfly,0.383,Unsupervised Wiener–Hunt,,20.4214,0.5482,4.3133,0.054
+natural,butterfly,0.383,Huber,λ = 6.8e-03,21.8939,0.7053,5.7857,0.458
+natural,butterfly,0.383,Total variation,λ = 6.8e-03,21.9687,0.7152,5.8605,0.543
+natural,butterfly,0.383,Hyper-Laplacian,λ = 6.8e-03,21.7984,0.7511,5.6903,5.950
+natural,butterfly,0.383,Wavelet ℓ1 (Haar),λ = 5.4e-03,19.8922,0.6645,3.7841,2.819
+natural,butterfly,0.383,Plug-and-play (NLM),strength 0.2,23.2057,0.8026,7.0975,1.136
+natural,camera,0.339,Blurred input,,20.5388,0.2727,0,
+natural,camera,0.339,Inverse filter (ML),,-0.9959,0.0204,-21.5347,0.003
+natural,camera,0.339,"Wiener, estimated spectrum",,23.6647,0.5056,3.1259,0.011
+natural,camera,0.339,"Wiener, oracle spectrum",,24.4856,0.5481,3.9468,0.006
+natural,camera,0.339,Tikhonov,λ = 6.8e-02,23.7068,0.5425,3.1680,0.264
+natural,camera,0.339,Landweber,stopped at iteration 4,21.4340,0.3061,0.8952,0.354
+natural,camera,0.339,Richardson–Lucy,stopped at iteration 4,21.4591,0.3058,0.9204,0.577
+natural,camera,0.339,Unsupervised Wiener–Hunt,,21.9787,0.3711,1.4400,0.069
+natural,camera,0.339,Huber,λ = 1.0e-02,25.2600,0.6901,4.7212,0.437
+natural,camera,0.339,Total variation,λ = 1.0e-02,25.3347,0.7125,4.7959,0.875
+natural,camera,0.339,Hyper-Laplacian,λ = 6.8e-03,24.9652,0.7138,4.4264,8.495
+natural,camera,0.339,Wavelet ℓ1 (Haar),λ = 5.4e-03,24.8701,0.7155,4.3313,3.065
+natural,camera,0.339,Plug-and-play (NLM),strength 0.2,25.6146,0.7180,5.0758,1.190
+natural,chelsea,0.838,Blurred input,,22.6985,0.3137,0,
+natural,chelsea,0.838,Inverse filter (ML),,-0.9959,0.0138,-23.6944,0.004
+natural,chelsea,0.838,"Wiener, estimated spectrum",,25.8505,0.5769,3.1520,0.008
+natural,chelsea,0.838,"Wiener, oracle spectrum",,27.1786,0.6610,4.4801,0.004
+natural,chelsea,0.838,Tikhonov,λ = 1.5e-01,26.6775,0.6373,3.9791,0.266
+natural,chelsea,0.838,Landweber,stopped at iteration 2,23.1837,0.3572,0.4852,0.338
+natural,chelsea,0.838,Richardson–Lucy,stopped at iteration 2,23.1695,0.3564,0.4710,0.556
+natural,chelsea,0.838,Unsupervised Wiener–Hunt,,23.4956,0.4671,0.7971,0.065
+natural,chelsea,0.838,Huber,λ = 1.0e-02,26.7789,0.6413,4.0805,0.299
+natural,chelsea,0.838,Total variation,λ = 1.0e-02,26.5448,0.6229,3.8463,0.868
+natural,chelsea,0.838,Hyper-Laplacian,λ = 6.8e-03,25.4496,0.5639,2.7511,5.983
+natural,chelsea,0.838,Wavelet ℓ1 (Haar),λ = 5.4e-03,26.0358,0.5959,3.3373,3.596
+natural,chelsea,0.838,Plug-and-play (NLM),strength 0.2,26.2787,0.6069,3.5803,1.174
+natural,coffee,0.360,Blurred input,,20.6297,0.3267,0,
+natural,coffee,0.360,Inverse filter (ML),,-0.9959,0.0180,-21.6256,0.003
+natural,coffee,0.360,"Wiener, estimated spectrum",,24.0183,0.5671,3.3885,0.010
+natural,coffee,0.360,"Wiener, oracle spectrum",,24.6074,0.6282,3.9777,0.003
+natural,coffee,0.360,Tikhonov,λ = 6.8e-02,24.0529,0.5997,3.4231,0.247
+natural,coffee,0.360,Landweber,stopped at iteration 4,21.4731,0.3601,0.8434,0.354
+natural,coffee,0.360,Richardson–Lucy,stopped at iteration 4,21.5673,0.3635,0.9375,0.609
+natural,coffee,0.360,Unsupervised Wiener–Hunt,,22.3252,0.4341,1.6955,0.074
+natural,coffee,0.360,Huber,λ = 1.0e-02,25.2396,0.7196,4.6098,0.566
+natural,coffee,0.360,Total variation,λ = 1.0e-02,25.2087,0.7265,4.5790,0.816
+natural,coffee,0.360,Hyper-Laplacian,λ = 6.8e-03,24.4520,0.6973,3.8223,6.015
+natural,coffee,0.360,Wavelet ℓ1 (Haar),λ = 5.4e-03,24.5491,0.7067,3.9194,3.844
+natural,coffee,0.360,Plug-and-play (NLM),strength 0.2,25.6432,0.7438,5.0135,1.189
+natural,motorcycle,0.509,Blurred input,,17.9189,0.2750,0,
+natural,motorcycle,0.509,Inverse filter (ML),,-0.9959,0.0385,-18.9148,0.002
+natural,motorcycle,0.509,"Wiener, estimated spectrum",,21.1834,0.5778,3.2645,0.008
+natural,motorcycle,0.509,"Wiener, oracle spectrum",,21.7755,0.5944,3.8566,0.004
+natural,motorcycle,0.509,Tikhonov,λ = 3.2e-02,21.1214,0.5470,3.2025,0.236
+natural,motorcycle,0.509,Landweber,stopped at iteration 7,19.2133,0.3936,1.2944,0.337
+natural,motorcycle,0.509,Richardson–Lucy,stopped at iteration 7,19.2313,0.3941,1.3124,0.618
+natural,motorcycle,0.509,Unsupervised Wiener–Hunt,,20.5039,0.5178,2.5850,0.057
+natural,motorcycle,0.509,Huber,λ = 6.8e-03,21.5075,0.6233,3.5886,0.381
+natural,motorcycle,0.509,Total variation,λ = 6.8e-03,21.4461,0.6249,3.5272,0.400
+natural,motorcycle,0.509,Hyper-Laplacian,λ = 4.6e-03,20.6255,0.6048,2.7066,4.356
+natural,motorcycle,0.509,Wavelet ℓ1 (Haar),λ = 5.4e-03,20.6437,0.5978,2.7248,2.895
+natural,motorcycle,0.509,Plug-and-play (NLM),strength 0.2,21.2180,0.6203,3.2991,1.226
+natural,rocket,0.246,Blurred input,,23.5871,0.2856,0,
+natural,rocket,0.246,Inverse filter (ML),,-0.9959,0.0092,-24.5830,0.002
+natural,rocket,0.246,"Wiener, estimated spectrum",,26.3510,0.5215,2.7639,0.010
+natural,rocket,0.246,"Wiener, oracle spectrum",,28.6900,0.7777,5.1029,0.003
+natural,rocket,0.246,Tikhonov,λ = 2.2e-01,28.0304,0.7863,4.4433,0.245
+natural,rocket,0.246,Landweber,stopped at iteration 2,23.9437,0.2944,0.3566,0.322
+natural,rocket,0.246,Richardson–Lucy,stopped at iteration 2,23.9766,0.2952,0.3896,0.541
+natural,rocket,0.246,Unsupervised Wiener–Hunt,,23.7704,0.3549,0.1833,0.062
+natural,rocket,0.246,Huber,λ = 1.5e-02,29.1508,0.8385,5.5637,0.463
+natural,rocket,0.246,Total variation,λ = 1.5e-02,29.3230,0.8697,5.7359,1.259
+natural,rocket,0.246,Hyper-Laplacian,λ = 6.8e-03,28.5338,0.8542,4.9467,8.936
+natural,rocket,0.246,Wavelet ℓ1 (Haar),λ = 5.4e-03,29.6874,0.8748,6.1003,5.181
+natural,rocket,0.246,Plug-and-play (NLM),strength 0.2,29.2134,0.8641,5.6263,1.303
+natural,starfish,0.549,Blurred input,,19.7114,0.3378,0,
+natural,starfish,0.549,Inverse filter (ML),,-0.9959,0.0278,-20.7073,0.001
+natural,starfish,0.549,"Wiener, estimated spectrum",,23.3199,0.6206,3.6085,0.008
+natural,starfish,0.549,"Wiener, oracle spectrum",,23.7717,0.6451,4.0603,0.003
+natural,starfish,0.549,Tikhonov,λ = 4.6e-02,23.1596,0.6040,3.4482,0.244
+natural,starfish,0.549,Landweber,stopped at iteration 5,20.7377,0.4123,1.0263,0.334
+natural,starfish,0.549,Richardson–Lucy,stopped at iteration 5,20.7379,0.4114,1.0265,0.575
+natural,starfish,0.549,Unsupervised Wiener–Hunt,,21.9929,0.5299,2.2815,0.074
+natural,starfish,0.549,Huber,λ = 1.0e-02,23.4787,0.6697,3.7673,0.404
+natural,starfish,0.549,Total variation,λ = 1.0e-02,23.3324,0.6585,3.6209,0.645
+natural,starfish,0.549,Hyper-Laplacian,λ = 6.8e-03,22.3739,0.6027,2.6625,5.069
+natural,starfish,0.549,Wavelet ℓ1 (Haar),λ = 5.4e-03,22.6907,0.6248,2.9793,2.690
+natural,starfish,0.549,Plug-and-play (NLM),strength 0.2,23.2133,0.6504,3.5019,1.199
+texture,brick,0.364,Blurred input,,20.0887,0.2345,0,
+texture,brick,0.364,Inverse filter (ML),,-0.9959,0.0260,-21.0846,0.005
+texture,brick,0.364,"Wiener, estimated spectrum",,23.5380,0.5752,3.4493,0.008
+texture,brick,0.364,"Wiener, oracle spectrum",,25.5947,0.6820,5.5060,0.004
+texture,brick,0.364,Tikhonov,λ = 4.6e-02,23.4701,0.5560,3.3814,0.244
+texture,brick,0.364,Landweber,stopped at iteration 5,21.1402,0.3524,1.0515,0.334
+texture,brick,0.364,Richardson–Lucy,stopped at iteration 5,21.2201,0.3611,1.1314,0.556
+texture,brick,0.364,Unsupervised Wiener–Hunt,,22.0719,0.4972,1.9832,0.065
+texture,brick,0.364,Huber,λ = 6.8e-03,23.7636,0.6388,3.6749,0.367
+texture,brick,0.364,Total variation,λ = 6.8e-03,23.7639,0.6545,3.6753,0.647
+texture,brick,0.364,Hyper-Laplacian,λ = 4.6e-03,23.0622,0.6711,2.9735,5.677
+texture,brick,0.364,Wavelet ℓ1 (Haar),λ = 3.9e-03,23.3181,0.5945,3.2294,2.806
+texture,brick,0.364,Plug-and-play (NLM),strength 0.15,22.9325,0.6092,2.8438,1.243
+texture,grass,1.320,Blurred input,,17.7055,0.1679,0,
+texture,grass,1.320,Inverse filter (ML),,-0.9959,0.0514,-18.7014,0.004
+texture,grass,1.320,"Wiener, estimated spectrum",,19.7119,0.4235,2.0064,0.009
+texture,grass,1.320,"Wiener, oracle spectrum",,20.3813,0.5455,2.6758,0.004
+texture,grass,1.320,Tikhonov,λ = 3.2e-02,19.8855,0.4719,2.1800,0.241
+texture,grass,1.320,Landweber,stopped at iteration 7,18.7335,0.3931,1.0280,0.341
+texture,grass,1.320,Richardson–Lucy,stopped at iteration 7,18.7102,0.3906,1.0047,0.570
+texture,grass,1.320,Unsupervised Wiener–Hunt,,19.2526,0.4750,1.5471,0.057
+texture,grass,1.320,Huber,λ = 6.8e-03,19.7088,0.4281,2.0033,0.458
+texture,grass,1.320,Total variation,λ = 6.8e-03,19.6209,0.4169,1.9153,0.517
+texture,grass,1.320,Hyper-Laplacian,λ = 6.8e-03,18.8891,0.2964,1.1835,6.429
+texture,grass,1.320,Wavelet ℓ1 (Haar),λ = 3.9e-03,19.1408,0.3832,1.4353,2.241
+texture,grass,1.320,Plug-and-play (NLM),strength 0.15,19.2148,0.3534,1.5093,1.162
+texture,gravel,1.116,Blurred input,,17.1823,0.1791,0,
+texture,gravel,1.116,Inverse filter (ML),,-0.9959,0.0530,-18.1782,0.002
+texture,gravel,1.116,"Wiener, estimated spectrum",,19.8537,0.5191,2.6714,0.010
+texture,gravel,1.116,"Wiener, oracle spectrum",,20.5983,0.6312,3.4159,0.005
+texture,gravel,1.116,Tikhonov,λ = 3.2e-02,19.9743,0.5503,2.7920,0.245
+texture,gravel,1.116,Landweber,stopped at iteration 8,18.3781,0.4292,1.1958,0.344
+texture,gravel,1.116,Richardson–Lucy,stopped at iteration 8,18.3355,0.4243,1.1531,0.559
+texture,gravel,1.116,Unsupervised Wiener–Hunt,,19.5817,0.5777,2.3994,0.053
+texture,gravel,1.116,Huber,λ = 6.8e-03,19.7018,0.5127,2.5195,0.432
+texture,gravel,1.116,Total variation,λ = 6.8e-03,19.5987,0.5016,2.4164,0.491
+texture,gravel,1.116,Hyper-Laplacian,λ = 4.6e-03,18.7412,0.4449,1.5589,4.403
+texture,gravel,1.116,Wavelet ℓ1 (Haar),λ = 3.9e-03,18.8107,0.4267,1.6283,1.948
+texture,gravel,1.116,Plug-and-play (NLM),strength 0.2,18.8016,0.3478,1.6193,1.274
+texture,leaves,0.483,Blurred input,,16.1604,0.3646,0,
+texture,leaves,0.483,Inverse filter (ML),,-0.9959,0.0605,-17.1563,0.002
+texture,leaves,0.483,"Wiener, estimated spectrum",,20.3217,0.6709,4.1613,0.009
+texture,leaves,0.483,"Wiener, oracle spectrum",,21.4851,0.7060,5.3247,0.004
+texture,leaves,0.483,Tikhonov,λ = 2.2e-02,20.4166,0.6498,4.2562,0.231
+texture,leaves,0.483,Landweber,stopped at iteration 9,18.1765,0.5269,2.0161,0.326
+texture,leaves,0.483,Richardson–Lucy,stopped at iteration 9,18.0496,0.5239,1.8892,0.566
+texture,leaves,0.483,Unsupervised Wiener–Hunt,,20.2223,0.6541,4.0619,0.050
+texture,leaves,0.483,Huber,λ = 6.8e-03,21.1020,0.7359,4.9416,0.423
+texture,leaves,0.483,Total variation,λ = 6.8e-03,21.1078,0.7435,4.9474,0.512
+texture,leaves,0.483,Hyper-Laplacian,λ = 6.8e-03,20.4630,0.7467,4.3025,4.727
+texture,leaves,0.483,Wavelet ℓ1 (Haar),λ = 5.4e-03,19.3358,0.6784,3.1754,2.173
+texture,leaves,0.483,Plug-and-play (NLM),strength 0.2,22.1407,0.8089,5.9803,1.295
+smooth,astronaut,0.387,Blurred input,,18.1526,0.3105,0,
+smooth,astronaut,0.387,Inverse filter (ML),,-0.9959,0.0330,-19.1485,0.002
+smooth,astronaut,0.387,"Wiener, estimated spectrum",,21.9672,0.5863,3.8146,0.010
+smooth,astronaut,0.387,"Wiener, oracle spectrum",,22.6206,0.5908,4.4680,0.003
+smooth,astronaut,0.387,Tikhonov,λ = 4.6e-02,21.7960,0.5690,3.6434,0.234
+smooth,astronaut,0.387,Landweber,stopped at iteration 6,19.6519,0.3929,1.4993,0.333
+smooth,astronaut,0.387,Richardson–Lucy,stopped at iteration 6,19.8349,0.3947,1.6823,0.571
+smooth,astronaut,0.387,Unsupervised Wiener–Hunt,,21.1140,0.4923,2.9614,0.076
+smooth,astronaut,0.387,Huber,λ = 1.0e-02,23.2233,0.7031,5.0707,0.456
+smooth,astronaut,0.387,Total variation,λ = 1.0e-02,23.1929,0.7109,5.0404,0.681
+smooth,astronaut,0.387,Hyper-Laplacian,λ = 6.8e-03,22.4741,0.6921,4.3215,5.815
+smooth,astronaut,0.387,Wavelet ℓ1 (Haar),λ = 5.4e-03,22.4578,0.6894,4.3052,2.868
+smooth,astronaut,0.387,Plug-and-play (NLM),strength 0.2,23.2531,0.6444,5.1005,1.169
+smooth,grace_hopper,0.347,Blurred input,,18.1235,0.3097,0,
+smooth,grace_hopper,0.347,Inverse filter (ML),,-0.9959,0.0351,-19.1194,0.003
+smooth,grace_hopper,0.347,"Wiener, estimated spectrum",,21.8265,0.5543,3.7031,0.010
+smooth,grace_hopper,0.347,"Wiener, oracle spectrum",,22.4660,0.5434,4.3425,0.003
+smooth,grace_hopper,0.347,Tikhonov,λ = 3.2e-02,21.7211,0.4970,3.5976,0.246
+smooth,grace_hopper,0.347,Landweber,stopped at iteration 7,19.6511,0.3608,1.5276,0.366
+smooth,grace_hopper,0.347,Richardson–Lucy,stopped at iteration 7,19.8125,0.3625,1.6890,0.602
+smooth,grace_hopper,0.347,Unsupervised Wiener–Hunt,,20.9441,0.4404,2.8206,0.064
+smooth,grace_hopper,0.347,Huber,λ = 1.0e-02,23.5418,0.7373,5.4183,0.579
+smooth,grace_hopper,0.347,Total variation,λ = 1.0e-02,23.6280,0.7635,5.5046,0.893
+smooth,grace_hopper,0.347,Hyper-Laplacian,λ = 6.8e-03,23.2943,0.7672,5.1709,8.744
+smooth,grace_hopper,0.347,Wavelet ℓ1 (Haar),λ = 5.4e-03,22.9058,0.7595,4.7823,3.856
+smooth,grace_hopper,0.347,Plug-and-play (NLM),strength 0.2,23.8340,0.7800,5.7105,1.418
+smooth,moon,0.478,Blurred input,,25.2053,0.2861,0,
+smooth,moon,0.478,Inverse filter (ML),,-0.9959,0.0062,-26.2012,0.003
+smooth,moon,0.478,"Wiener, estimated spectrum",,27.9142,0.5297,2.7089,0.009
+smooth,moon,0.478,"Wiener, oracle spectrum",,33.4793,0.8679,8.2740,0.004
+smooth,moon,0.478,Tikhonov,λ = 4.6e-01,32.9705,0.8566,7.7652,0.240
+smooth,moon,0.478,Landweber,stopped at iteration 1,25.3237,0.2933,0.1184,0.331
+smooth,moon,0.478,Richardson–Lucy,stopped at iteration 1,25.3217,0.2931,0.1164,0.545
+smooth,moon,0.478,Unsupervised Wiener–Hunt,,24.6138,0.3620,-0.5915,0.073
+smooth,moon,0.478,Huber,λ = 2.2e-02,33.4841,0.8640,8.2788,0.272
+smooth,moon,0.478,Total variation,λ = 1.5e-02,33.7676,0.8756,8.5623,1.066
+smooth,moon,0.478,Hyper-Laplacian,λ = 6.8e-03,32.7456,0.8630,7.5403,8.933
+smooth,moon,0.478,Wavelet ℓ1 (Haar),λ = 5.4e-03,33.4856,0.8719,8.2804,3.806
+smooth,moon,0.478,Plug-and-play (NLM),strength 0.2,33.3144,0.8614,8.1091,0.972
+medical,cell,0.468,Blurred input,,25.5063,0.3049,0,
+medical,cell,0.468,Inverse filter (ML),,-0.9959,0.0055,-26.5022,0.003
+medical,cell,0.468,"Wiener, estimated spectrum",,28.2894,0.5469,2.7831,0.012
+medical,cell,0.468,"Wiener, oracle spectrum",,35.7678,0.9181,10.2615,0.005
+medical,cell,0.468,Tikhonov,λ = 6.8e-01,35.1810,0.9118,9.6748,0.255
+medical,cell,0.468,Landweber,stopped at iteration 1,25.6318,0.3109,0.1255,0.313
+medical,cell,0.468,Richardson–Lucy,stopped at iteration 1,25.6320,0.3109,0.1257,0.520
+medical,cell,0.468,Unsupervised Wiener–Hunt,,24.7978,0.3704,-0.7085,0.057
+medical,cell,0.468,Huber,λ = 4.6e-02,36.4208,0.9205,10.9145,0.526
+medical,cell,0.468,Total variation,λ = 2.2e-02,35.8183,0.9102,10.3120,1.428
+medical,cell,0.468,Hyper-Laplacian,λ = 6.8e-03,33.2093,0.8809,7.7030,8.432
+medical,cell,0.468,Wavelet ℓ1 (Haar),λ = 7.5e-03,35.0460,0.9055,9.5398,4.460
+medical,cell,0.468,Plug-and-play (NLM),strength 0.3,35.3562,0.9077,9.8500,1.129
+medical,ihc,1.108,Blurred input,,20.6291,0.2584,0,
+medical,ihc,1.108,Inverse filter (ML),,-0.9959,0.0218,-21.6250,0.003
+medical,ihc,1.108,"Wiener, estimated spectrum",,23.5421,0.5342,2.9129,0.009
+medical,ihc,1.108,"Wiener, oracle spectrum",,24.0416,0.5685,3.4125,0.004
+medical,ihc,1.108,Tikhonov,λ = 6.8e-02,23.5965,0.5237,2.9673,0.245
+medical,ihc,1.108,Landweber,stopped at iteration 4,21.3677,0.3610,0.7385,0.318
+medical,ihc,1.108,Richardson–Lucy,stopped at iteration 4,21.3575,0.3598,0.7283,0.548
+medical,ihc,1.108,Unsupervised Wiener–Hunt,,22.0536,0.4904,1.4244,0.051
+medical,ihc,1.108,Huber,λ = 1.0e-02,23.7079,0.5063,3.0788,0.261
+medical,ihc,1.108,Total variation,λ = 1.0e-02,23.5628,0.4891,2.9336,0.619
+medical,ihc,1.108,Hyper-Laplacian,λ = 6.8e-03,22.8460,0.4362,2.2168,5.192
+medical,ihc,1.108,Wavelet ℓ1 (Haar),λ = 5.4e-03,23.1589,0.4497,2.5298,2.734
+medical,ihc,1.108,Plug-and-play (NLM),strength 0.2,23.1649,0.4247,2.5357,1.185
+medical,mri,0.359,Blurred input,,21.6330,0.2445,0,
+medical,mri,0.359,Inverse filter (ML),,-0.9959,0.0142,-22.6289,0.004
+medical,mri,0.359,"Wiener, estimated spectrum",,25.3489,0.5352,3.7158,0.008
+medical,mri,0.359,"Wiener, oracle spectrum",,26.2545,0.6150,4.6215,0.003
+medical,mri,0.359,Tikhonov,λ = 6.8e-02,25.4840,0.5630,3.8510,0.251
+medical,mri,0.359,Landweber,stopped at iteration 3,22.4247,0.2904,0.7917,0.326
+medical,mri,0.359,Richardson–Lucy,stopped at iteration 3,22.4767,0.2908,0.8437,0.600
+medical,mri,0.359,Unsupervised Wiener–Hunt,,23.1404,0.4229,1.5073,0.055
+medical,mri,0.359,Huber,λ = 1.0e-02,26.0840,0.6931,4.4509,0.517
+medical,mri,0.359,Total variation,λ = 1.0e-02,26.0332,0.7562,4.4002,1.036
+medical,mri,0.359,Hyper-Laplacian,λ = 6.8e-03,24.8773,0.7891,3.2443,8.858
+medical,mri,0.359,Wavelet ℓ1 (Haar),λ = 5.4e-03,25.3861,0.7865,3.7531,3.426
+medical,mri,0.359,Plug-and-play (NLM),strength 0.2,24.6936,0.3103,3.0606,1.261
+medical,retina,0.302,Blurred input,,23.8047,0.2839,0,
+medical,retina,0.302,Inverse filter (ML),,-0.9959,0.0080,-24.8006,0.002
+medical,retina,0.302,"Wiener, estimated spectrum",,26.9575,0.5371,3.1528,0.009
+medical,retina,0.302,"Wiener, oracle spectrum",,29.1417,0.7436,5.3370,0.004
+medical,retina,0.302,Tikhonov,λ = 2.2e-01,28.7321,0.7359,4.9274,0.235
+medical,retina,0.302,Landweber,stopped at iteration 2,24.1396,0.3045,0.3349,0.338
+medical,retina,0.302,Richardson–Lucy,stopped at iteration 2,24.1509,0.3039,0.3462,0.581
+medical,retina,0.302,Unsupervised Wiener–Hunt,,23.9791,0.3814,0.1743,0.067
+medical,retina,0.302,Huber,λ = 1.5e-02,30.9951,0.7952,7.1904,0.422
+medical,retina,0.302,Total variation,λ = 1.5e-02,31.3886,0.8224,7.5839,1.351
+medical,retina,0.302,Hyper-Laplacian,λ = 1.0e-02,30.6261,0.8200,6.8213,7.630
+medical,retina,0.302,Wavelet ℓ1 (Haar),λ = 5.4e-03,30.1396,0.8075,6.3349,3.749
+medical,retina,0.302,Plug-and-play (NLM),strength 0.3,29.8349,0.6931,6.0302,1.116
+astronomy,hubble,0.327,Blurred input,,20.5378,0.2527,0,
+astronomy,hubble,0.327,Inverse filter (ML),,-0.9959,0.0139,-21.5337,0.003
+astronomy,hubble,0.327,"Wiener, estimated spectrum",,23.2449,0.4590,2.7071,0.011
+astronomy,hubble,0.327,"Wiener, oracle spectrum",,23.6839,0.4944,3.1461,0.004
+astronomy,hubble,0.327,Tikhonov,λ = 6.8e-02,23.3034,0.4846,2.7656,0.279
+astronomy,hubble,0.327,Landweber,stopped at iteration 4,21.1918,0.3083,0.6540,0.319
+astronomy,hubble,0.327,Richardson–Lucy,stopped at iteration 4,21.3989,0.3141,0.8611,0.546
+astronomy,hubble,0.327,Unsupervised Wiener–Hunt,,21.8920,0.3779,1.3542,0.059
+astronomy,hubble,0.327,Huber,λ = 6.8e-03,24.5460,0.5683,4.0083,0.645
+astronomy,hubble,0.327,Total variation,λ = 6.8e-03,24.6428,0.5912,4.1050,1.328
+astronomy,hubble,0.327,Hyper-Laplacian,λ = 4.6e-03,24.3444,0.6286,3.8066,8.678
+astronomy,hubble,0.327,Wavelet ℓ1 (Haar),λ = 5.4e-03,23.8809,0.5947,3.3431,5.737
+astronomy,hubble,0.327,Plug-and-play (NLM),strength 0.3,23.2164,0.5458,2.6786,1.088
+astronomy,starfield,0.135,Blurred input,,25.2698,0.3629,0,
+astronomy,starfield,0.135,Inverse filter (ML),,-0.9959,0.0016,-26.2657,0.003
+astronomy,starfield,0.135,"Wiener, estimated spectrum",,28.0191,0.5367,2.7492,0.008
+astronomy,starfield,0.135,"Wiener, oracle spectrum",,33.5514,0.9055,8.2816,0.006
+astronomy,starfield,0.135,Tikhonov,λ = 6.8e-01,33.1934,0.9013,7.9236,0.330
+astronomy,starfield,0.135,Landweber,stopped at iteration 1,25.3411,0.3678,0.0713,0.322
+astronomy,starfield,0.135,Richardson–Lucy,stopped at iteration 1,25.3457,0.3677,0.0759,0.563
+astronomy,starfield,0.135,Unsupervised Wiener–Hunt,,24.7386,0.4015,-0.5312,0.061
+astronomy,starfield,0.135,Huber,λ = 1.5e-02,34.2928,0.8715,9.0230,0.556
+astronomy,starfield,0.135,Total variation,λ = 1.5e-02,35.6668,0.9396,10.3970,1.761
+astronomy,starfield,0.135,Hyper-Laplacian,λ = 6.8e-03,36.4316,0.9524,11.1618,8.514
+astronomy,starfield,0.135,Wavelet ℓ1 (Haar),λ = 5.4e-03,35.3880,0.9439,10.1182,6.374
+astronomy,starfield,0.135,Plug-and-play (NLM),strength 0.5333333333333334,33.2678,0.9166,7.9980,1.076
