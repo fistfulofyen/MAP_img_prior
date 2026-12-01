@@ -3,7 +3,7 @@
 Follows deepinv's "Image deblurring with Total-Variation (TV) prior" example:
 a Set3C image, a motion kernel from Levin et al., and BlurFFT with Gaussian
 noise. Every prior is solved as a MAP problem with the same ADMM solver
-(deblur_priors.py), so differences in the results come from the prior.
+(deblur/priors.py), so differences in the results come from the prior.
 
 Steps:
   1. Sweep lambda for every prior and record the final PSNR.
@@ -12,16 +12,15 @@ Steps:
   3. With --check-pgd, also run the deepinv example's TV-PGD at TV's best
      lambda, as a check on the ADMM solver.
 
-Run from this folder in the DL conda environment:
+Run from the repository root in the DL conda environment:
     conda activate DL
-    python run_comparison.py
-Results are written to ./results.
+    python -m experiments.run_comparison
+Results are written to results/.
 """
 
 import argparse
 import csv
 import time
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -32,21 +31,9 @@ from deepinv.optim import PGD
 from deepinv.optim.data_fidelity import L2
 from deepinv.utils.demo import load_dataset, load_degradation
 
-from deblur_priors import admm_deblur, make_penalties
-
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "datasets"
-DEG_DIR = BASE_DIR / "degradations"
-RESULTS_DIR = BASE_DIR / "results"
-
-# One fixed color per prior (categorical slots 1-4) plus a marker, so color is never the only cue.
-STYLE = {
-    "tikhonov": ("#2a78d6", "o"),
-    "huber": ("#eb6834", "s"),
-    "tv": ("#1baf7a", "^"),
-    "hyper_laplacian": ("#eda100", "D"),
-}
-INK, INK_2, MUTED, GRID = "#0b0b0b", "#52514e", "#898781", "#e1e0d9"
+from deblur.paths import DATA_DIR, DEG_DIR, RESULTS_DIR
+from deblur.plotting import INK, INK_2, STYLE, style_axes, to_image
+from deblur.priors import admm_deblur, make_penalties
 
 
 def parse_args():
@@ -96,16 +83,6 @@ def sweep_lambda(x, y, physics, penalties, lambdas, max_iter):
     return psnrs
 
 
-def style_axes(ax):
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(MUTED)
-    ax.tick_params(colors=INK_2, labelsize=10)
-    ax.grid(True, color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-
-
 def plot_sweep(lambdas, psnrs, penalties, path, show):
     fig, ax = plt.subplots(figsize=(7, 4.5))
     for key, penalty in penalties.items():
@@ -126,10 +103,6 @@ def plot_sweep(lambdas, psnrs, penalties, path, show):
     if show:
         plt.show()
     plt.close(fig)
-
-
-def to_image(t):
-    return t[0].clamp(0, 1).permute(1, 2, 0).cpu().numpy()
 
 
 def plot_reconstructions(x, y, results, penalties, path, show):

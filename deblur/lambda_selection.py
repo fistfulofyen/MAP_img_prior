@@ -20,7 +20,7 @@ refined between grid points before a final solve.
 import numpy as np
 import torch
 
-from deblur_priors import psnr
+from .priors import psnr
 
 
 def blur(x, H):

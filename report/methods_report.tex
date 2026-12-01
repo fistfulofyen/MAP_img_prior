@@ -1,3 +1,5 @@
+% Main file. Compile with pdfLaTeX (Overleaf's default); figures are in figures/,
+% tables in tables/, and the bibliography is inline, so no other files are needed.
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
@@ -12,6 +14,8 @@
 \numberwithin{equation}{section}
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
 \newtheorem{lemma}[proposition]{Lemma}
 \theoremstyle{definition}
 \newtheorem{definition}[proposition]{Definition}
@@ -52,6 +56,7 @@
 \newcommand{\bR}{\mathbf{R}}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\bb}{\mathbf{b}}
+\newcommand{\bg}{\mathbf{g}}
 \newcommand{\bJ}{\mathbf{J}}
 \newcommand{\bmu}{\boldsymbol{\mu}}
 
@@ -202,7 +207,7 @@ Plug-and-play (NLM)       & implicit prior: non-local means denoiser   & ---    
   log-likelihood, $\bx_{k+1}=\bx_k+\tau\bK^{\top}(\by-\bK\bx_k)$ with $\tau=1$ and
   $\bx_0=\by$. Its $k$-th iterate is a spectral filter whose noise gain grows with
   $k$, so the stopping index acts as a regularization parameter [\cref{app:landweber}].
-\item \textbf{Richardson--Lucy}~\cite{richardson1972,lucy1974}. The EM algorithm for the Poisson
+\item \textbf{Richardson--Lucy}~\cite{richardson1972,lucy1974,shepp1982}. The EM algorithm for the Poisson
   maximum-likelihood estimate, $\bx_{k+1}=\bx_k\odot\bK^{\top}(\by\oslash\bK\bx_k)$,
   applied to the data shifted by a constant to make them positive and stopped
   early [\cref{app:rl}].
@@ -213,7 +218,8 @@ Plug-and-play (NLM)       & implicit prior: non-local means denoiser   & ---    
 \item \textbf{Unsupervised Wiener--Hunt}~\cite{orieux2010}. A Gaussian smoothness prior
   $p(\bx\mid\gamma_x)\propto\exp(-\gamma_x\norm{\bC\bx}^2/2)$ with $\bC$ the
   discrete Laplacian, unknown noise and prior precisions $(\gamma_n,\gamma_x)$
-  with Jeffreys hyperpriors, and the posterior mean $\E[\bx\mid\by]$ computed by
+  with Gamma hyperpriors taken in their non-informative Jeffreys limit, and the
+  posterior mean $\E[\bx\mid\by]$ computed by
   a Gibbs sampler whose conditionals are all available in closed form
   [\cref{app:wh}]. Nothing is tuned against the ground truth.
 \end{enumerate}
@@ -275,7 +281,7 @@ clipping; SSIM is computed on $\hat\bx$ clipped to $[0,1]$. Run times refer to a
 single CPU.
 
 \paragraph{Implementation.} All methods are implemented in PyTorch on top of the
-operators and data loaders of the DeepInverse library; unsupervised
+operators and data loaders of the DeepInverse library~\cite{tachella2025}; unsupervised
 Wiener--Hunt and the non-local means denoiser use scikit-image~\cite{skimage}.
 
 %=============================================================================
@@ -644,7 +650,7 @@ and the inverse filter attains this bound.
 The score is $\nabla_{\bx}\log p(\by\mid\bx)=\bK^{\top}(\by-\bK\bx)/\sigma^2=\bK^{\top}\bn/\sigma^2$,
 so $\mathcal I(\bx)=\E[\bK^{\top}\bn\bn^{\top}\bK]/\sigma^4=\bK^{\top}\bK/\sigma^2$.
 The bound $\Cov(\hat\bx)\succeq\mathcal I(\bx)^{-1}$ is the multivariate
-Cram\'er--Rao inequality, and equality holds by \cref{prop:ml}.
+Cram\'er--Rao inequality~\cite{kay1993,barshalom2001}, and equality holds by \cref{prop:ml}.
 \end{proof}
 
 \begin{remark}
@@ -715,7 +721,8 @@ The matrix minimizing $\E\norm{\bx-\bG\by}^2$ is
 $\bG^\star=\bR_x\bK^{\top}(\bK\bR_x\bK^{\top}+\sigma^2\bI)^{-1}$.
 \end{proposition}
 \begin{proof}
-The objective is a convex quadratic in $\bG$. By the orthogonality principle,
+The objective is a convex quadratic in $\bG$. By the orthogonality
+principle~\cite{kay1993,barshalom2001},
 $\bG^\star$ makes the error orthogonal to the data:
 $\E[(\bx-\bG\by)\by^{\top}]=\mathbf 0$, i.e.\ $\bR_{xy}=\bG\bR_{yy}$ with
 $\bR_{xy}=\E[\bx(\bK\bx+\bn)^{\top}]=\bR_x\bK^{\top}$ and
@@ -821,7 +828,8 @@ error is therefore minimized at a finite $k$ (semi-convergence,
 %-----------------------------------------------------------------------------
 \section{Richardson--Lucy as an EM Algorithm}\label{app:rl}
 
-Consider the Poisson model $y_i\sim\Poisson((\bK\bx)_i)$, independent, with
+The identification of the Richardson--Lucy iteration with EM is due to Shepp and
+Vardi~\cite{shepp1982}. Consider the Poisson model $y_i\sim\Poisson((\bK\bx)_i)$, independent, with
 $\bx\ge0$, $K_{ij}\ge0$ and column sums $\sum_iK_{ij}=1$.
 
 \begin{proposition}\label{prop:rl}
@@ -841,7 +849,7 @@ derivative in $x_j$ to zero gives $x_j=\sum_i\E[z_{ij}]/\sum_iK_{ij}=\sum_i\E[z_
 Combining the two steps,
 $x_{k+1,j}=x_{k,j}\sum_iK_{ij}y_i/(\bK\bx_k)_i$. Non-negativity is evident;
 summing over $j$ gives $\sum_jx_{k+1,j}=\sum_iy_i\,(\bK\bx_k)_i/(\bK\bx_k)_i=\sum_iy_i$.
-Monotonicity of the likelihood is the general property of EM.
+Monotonicity of the likelihood is the general property of EM~\cite{dempster1977}.
 \end{proof}
 
 \paragraph{Adaptation to Gaussian data.} Gaussian noise can make $\by$ negative.
@@ -854,7 +862,8 @@ a noise-fitting maximum-likelihood solution and must be stopped early.
 %-----------------------------------------------------------------------------
 \section{Unsupervised Wiener--Hunt Deconvolution}\label{app:wh}
 
-The hierarchical model of Orieux et al.~\cite{orieux2010} is
+The hierarchical model of Orieux et al.~\cite{orieux2010}, with the blur known and
+the Gamma hyperpriors in their Jeffreys limit $p(\gamma)\propto\gamma^{-1}$, is
 \begin{gather*}
 \by\mid\bx,\gamma_n\sim\N(\bK\bx,\gamma_n^{-1}\bI),\qquad
 p(\bx\mid\gamma_x)\propto\gamma_x^{(N-1)/2}\exp\!\big(-\tfrac{\gamma_x}{2}\norm{\bC\bx}^2\big),\\
@@ -1029,8 +1038,10 @@ $\tilde\mu_k$:
 The $\bz$-step is exactly the MAP estimate of $\bz$ from the noisy observation
 $\bx_k=\bz+\bm e$, $\bm e\sim\N(\mathbf 0,\sigma_k^2\bI)$, $\sigma_k^2=1/\tilde\mu_k$,
 under the prior $\propto e^{-R}$, i.e.\ a Gaussian denoising problem.
-Plug-and-play~\cite{venkatakrishnan2013} replaces this step by an off-the-shelf
-denoiser $\mathcal D_{\sigma_k}$, here non-local means~\cite{buades2005}:
+Plug-and-play~\cite{venkatakrishnan2013}, introduced within ADMM and used here in
+the half-quadratic form of~\cite{zhang2022}, replaces this step by an off-the-shelf
+denoiser $\mathcal D_{\sigma_k}$, here non-local means~\cite{buades2005} in the
+form of~\cite{buades2011}, which discounts the expected noise in patch distances:
 \[
 \mathcal D_{\sigma_k}(\bx)_p=\frac{\sum_{q\in\mathcal S_p}w_{pq}x_q}{\sum_{q\in\mathcal S_p}w_{pq}},\qquad
 w_{pq}=\exp\!\Big(-\frac{\max\big(d^2(P_p,P_q)-2\sigma_k^2,\,0\big)}{h^2}\Big),
@@ -1168,7 +1179,7 @@ butterfly image at its best grid weight, $\norm{\bK(\hat\bx-\bx)}^2\approx44$
 while $2\sigma^2\divg\approx111$, so the principle chooses a larger weight, as
 observed in \cref{sec:lambda}.
 
-\begin{proposition}[Monte-Carlo divergence~\cite{hutchinson1989,ramani2008}]\label{prop:mc}
+\begin{proposition}[Monte-Carlo divergence~\cite{girard1989,ramani2008}]\label{prop:mc}
 Let $\bJ$ be the Jacobian of $\bg(\by)=\bK\hat\bx_\lambda(\by)$ at $\by$ and
 $\bb\sim\N(\mathbf0,\bI_N)$ independent of $\by$. Then $\E_{\bb}[\bb^{\top}\bJ\bb]=\tr\bJ=\divg\bg(\by)$
 and $\operatorname{Var}_{\bb}(\bb^{\top}\bJ\bb)=\norm{\bJ}_F^2+\tr(\bJ^2)$. If $\bg$
@@ -1181,6 +1192,10 @@ $\E[b_ib_jb_kb_l]=\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delt
 $\E[(\bb^{\top}\bJ\bb)^2]=(\tr\bJ)^2+\norm{\bJ}_F^2+\tr(\bJ^2)$. The last claim
 is Taylor's theorem, $\bg(\by+\varepsilon\bb)=\bg(\by)+\varepsilon\bJ\bb+O(\varepsilon^2)$.
 \end{proof}
+
+Hutchinson~\cite{hutchinson1989} showed that probes with independent random
+$\pm1$ entries give the same unbiased trace estimate with the smaller variance
+$2\sum_{i\ne j}J_{ij}^2$ for symmetric $\bJ$. Gaussian probes are used here.
 
 \begin{proposition}[Convex priors]\label{prop:convex-jac}
 If $R$ is convex, then wherever $\bg(\by)=\bK\hat\bx_\lambda(\by)$ is
@@ -1224,12 +1239,12 @@ L.~I. Rudin, S.~Osher, and E.~Fatemi, ``Nonlinear total variation based noise
 removal algorithms,'' \emph{Physica D}, vol.~60, pp.~259--268, 1992.
 
 \bibitem{tikhonov1977}
-A.~N. Tikhonov and V.~Y. Arsenin, \emph{Solutions of Ill-Posed Problems}.
-Washington, DC: Winston, 1977.
+A.~N. Tikhonov and V.~Y. Arsenin, \emph{Solutions of Ill-Posed Problems},
+F.~John, Transl.\ Ed. Washington, DC: V.~H. Winston \& Sons, 1977.
 
 \bibitem{wiener1949}
 N.~Wiener, \emph{Extrapolation, Interpolation, and Smoothing of Stationary Time
-Series}. Cambridge, MA: MIT Press, 1949.
+Series}. Cambridge, MA: Technology Press of MIT; New York: Wiley, 1949.
 
 \bibitem{kay1993}
 S.~M. Kay, \emph{Fundamentals of Statistical Signal Processing, Vol.~I:
@@ -1250,7 +1265,7 @@ W.~H. Richardson, ``Bayesian-based iterative method of image restoration,''
 
 \bibitem{lucy1974}
 L.~B. Lucy, ``An iterative technique for the rectification of observed
-distributions,'' \emph{The Astronomical Journal}, vol.~79, pp.~745--754, 1974.
+distributions,'' \emph{The Astronomical Journal}, vol.~79, no.~6, pp.~745--754, 1974.
 
 \bibitem{orieux2010}
 F.~Orieux, J.-F. Giovannelli, and T.~Rodet, ``Bayesian estimation of
@@ -1264,10 +1279,12 @@ Mathematical Statistics}, vol.~35, no.~1, pp.~73--101, 1964.
 
 \bibitem{krishnan2009}
 D.~Krishnan and R.~Fergus, ``Fast image deconvolution using hyper-Laplacian
-priors,'' in \emph{Advances in Neural Information Processing Systems}, 2009.
+priors,'' in \emph{Advances in Neural Information Processing Systems}, vol.~22,
+pp.~1033--1041, 2009.
 
 \bibitem{mallat2009}
-S.~Mallat, \emph{A Wavelet Tour of Signal Processing}, 3rd~ed. Academic Press, 2009.
+S.~Mallat, \emph{A Wavelet Tour of Signal Processing: The Sparse Way}, 3rd~ed.
+Burlington, MA: Academic Press, 2009.
 
 \bibitem{boyd2011}
 S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato, and J.~Eckstein, ``Distributed
@@ -1278,12 +1295,16 @@ pp.~1--122, 2011.
 \bibitem{buades2005}
 A.~Buades, B.~Coll, and J.-M. Morel, ``A non-local algorithm for image
 denoising,'' in \emph{Proc.\ IEEE Conference on Computer Vision and Pattern
-Recognition}, 2005.
+Recognition}, vol.~2, pp.~60--65, 2005.
+
+\bibitem{buades2011}
+A.~Buades, B.~Coll, and J.-M. Morel, ``Non-local means denoising,''
+\emph{Image Processing On Line}, vol.~1, pp.~208--212, 2011.
 
 \bibitem{venkatakrishnan2013}
 S.~V. Venkatakrishnan, C.~A. Bouman, and B.~Wohlberg, ``Plug-and-play priors for
 model based reconstruction,'' in \emph{Proc.\ IEEE Global Conference on Signal
-and Information Processing}, 2013.
+and Information Processing}, pp.~945--948, 2013.
 
 \bibitem{zhang2022}
 K.~Zhang, Y.~Li, W.~Zuo, L.~Zhang, L.~Van~Gool, and R.~Timofte, ``Plug-and-play
@@ -1293,16 +1314,33 @@ Analysis and Machine Intelligence}, vol.~44, no.~10, pp.~6360--6376, 2022.
 \bibitem{levin2009}
 A.~Levin, Y.~Weiss, F.~Durand, and W.~T. Freeman, ``Understanding and evaluating
 blind deconvolution algorithms,'' in \emph{Proc.\ IEEE Conference on Computer
-Vision and Pattern Recognition}, 2009.
+Vision and Pattern Recognition}, pp.~1964--1971, 2009.
 
 \bibitem{chambolle2010}
 A.~Chambolle, V.~Caselles, D.~Cremers, M.~Novaga, and T.~Pock, ``An introduction
 to total variation for image analysis,'' in \emph{Theoretical Foundations and
-Numerical Methods for Sparse Recovery}, De Gruyter, 2010.
+Numerical Methods for Sparse Recovery}, M.~Fornasier, Ed., Radon Series on
+Computational and Applied Mathematics, vol.~9. Berlin: De Gruyter, 2010,
+pp.~263--340.
 
 \bibitem{skimage}
 S.~van der Walt \emph{et al.}, ``scikit-image: image processing in Python,''
 \emph{PeerJ}, vol.~2, e453, 2014.
+
+\bibitem{tachella2025}
+J.~Tachella \emph{et al.}, ``DeepInverse: A Python package for solving imaging
+inverse problems with deep learning,'' \emph{Journal of Open Source Software},
+vol.~10, 8923, 2025.
+
+\bibitem{shepp1982}
+L.~A. Shepp and Y.~Vardi, ``Maximum likelihood reconstruction for emission
+tomography,'' \emph{IEEE Transactions on Medical Imaging}, vol.~1, no.~2,
+pp.~113--122, 1982.
+
+\bibitem{dempster1977}
+A.~P. Dempster, N.~M. Laird, and D.~B. Rubin, ``Maximum likelihood from
+incomplete data via the EM algorithm,'' \emph{Journal of the Royal Statistical
+Society, Series B}, vol.~39, no.~1, pp.~1--38, 1977.
 
 \bibitem{morozov1966}
 V.~A. Morozov, ``On the solution of functional equations by the method of
@@ -1311,6 +1349,11 @@ regularization,'' \emph{Soviet Mathematics Doklady}, vol.~7, pp.~414--417, 1966.
 \bibitem{stein1981}
 C.~M. Stein, ``Estimation of the mean of a multivariate normal distribution,''
 \emph{The Annals of Statistics}, vol.~9, no.~6, pp.~1135--1151, 1981.
+
+\bibitem{girard1989}
+D.~A. Girard, ``A fast `Monte-Carlo cross-validation' procedure for large least
+squares problems with noisy data,'' \emph{Numerische Mathematik}, vol.~56,
+pp.~1--23, 1989.
 
 \bibitem{hutchinson1989}
 M.~F. Hutchinson, ``A stochastic estimator of the trace of the influence matrix

@@ -13,11 +13,11 @@ hyper-Laplacian, wavelet l1) on the three Set3C images, with the blur and noise 
 compare_methods.py, and compared with the oracle. The other scripts and their
 results are not changed.
 
-Run from this folder in the DL conda environment:
-    python compare_lambda_selection.py            # about 25 minutes on a CPU
-    python compare_lambda_selection.py --quick    # every other lambda, about half the time
-    python compare_lambda_selection.py --images butterfly --priors tv huber
-    python compare_lambda_selection.py --report   # redraw tables and figures from the cache
+Run from the repository root in the DL conda environment:
+    python -m experiments.compare_lambda_selection            # about 25 minutes on a CPU
+    python -m experiments.compare_lambda_selection --quick    # every other lambda, about half the time
+    python -m experiments.compare_lambda_selection --images butterfly --priors tv huber
+    python -m experiments.compare_lambda_selection --report   # redraw tables and figures from the cache
 Finished (image, prior) pairs are cached, so an interrupted run resumes where it stopped.
 Outputs go to results/lambda_selection/.
 """
@@ -34,10 +34,11 @@ import deepinv as dinv
 from torchvision import transforms
 from deepinv.utils.demo import load_dataset, load_degradation
 
-import lambda_selection as ls
-import more_methods as mm
-from deblur_priors import admm_deblur, make_penalties, psnr
-from run_comparison import DATA_DIR, DEG_DIR, INK, INK_2, MUTED, RESULTS_DIR, style_axes
+from deblur import lambda_selection as ls
+from deblur import methods as mm
+from deblur.paths import DATA_DIR, DEG_DIR, RESULTS_DIR
+from deblur.plotting import INK, INK_2, MUTED, style_axes
+from deblur.priors import admm_deblur, make_penalties, psnr
 
 OUT_DIR = RESULTS_DIR / "lambda_selection"
 CACHE_DIR = OUT_DIR / "cache"

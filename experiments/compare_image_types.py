@@ -13,13 +13,13 @@ Gaussian (Tikhonov), p = 1 Laplace (total variation), p < 1 heavier tails
 
 Results are cached per image, so an interrupted run resumes where it stopped.
 
-Run from this folder in the DL conda environment:
-    python prepare_image_types.py          # once: build the image set
-    python compare_image_types.py --list   # show the images and the plan; computes nothing
-    python compare_image_types.py          # run everything
-    python compare_image_types.py --quick  # smaller parameter grids, about half the time
-    python compare_image_types.py --report # rebuild tables and figures from cached results
-    python compare_image_types.py --refine-edges  # re-tune cached results whose best
+Run from the repository root in the DL conda environment:
+    python -m experiments.prepare_image_types          # once: build the image set
+    python -m experiments.compare_image_types --list   # show the images and the plan; computes nothing
+    python -m experiments.compare_image_types          # run everything
+    python -m experiments.compare_image_types --quick  # smaller parameter grids, about half the time
+    python -m experiments.compare_image_types --report # rebuild tables and figures from cached results
+    python -m experiments.compare_image_types --refine-edges  # re-tune cached results whose best
                                                   # parameter sat at the end of its grid
 Results are written to ./results/image_types.
 """
@@ -40,10 +40,11 @@ from matplotlib.patches import Rectangle
 from scipy.optimize import brentq
 from deepinv.utils.demo import load_degradation
 
-from compare_methods import LABELS, LAMBDAS, METHODS, PNP_STRENGTHS, WAVELET_LAMBDAS, plot_crops, run_methods
-from deblur_priors import psnr
-from prepare_image_types import CATEGORIES, OUT_DIR as IMAGE_DIR, SIZE, load_gray_square
-from run_comparison import DEG_DIR, INK, INK_2, MUTED, RESULTS_DIR, style_axes
+from experiments.compare_methods import LABELS, LAMBDAS, METHODS, PNP_STRENGTHS, WAVELET_LAMBDAS, plot_crops, run_methods
+from experiments.prepare_image_types import CATEGORIES, OUT_DIR as IMAGE_DIR, SIZE, load_gray_square
+from deblur.paths import DEG_DIR, RESULTS_DIR
+from deblur.plotting import INK, INK_2, MUTED, style_axes
+from deblur.priors import psnr
 
 OUT_DIR = RESULTS_DIR / "image_types"
 CACHE_DIR = OUT_DIR / "cache"
@@ -399,7 +400,7 @@ def main():
     only = set(args.categories.split(",")) if args.categories else None
     images = find_images(only)
     if not images:
-        print(f"No images found in {IMAGE_DIR}. Run prepare_image_types.py first.")
+        print(f"No images found in {IMAGE_DIR}. Run python -m experiments.prepare_image_types first.")
         return
     if args.list:
         print_plan(images, args)

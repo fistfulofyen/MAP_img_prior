@@ -11,16 +11,15 @@ spectrum from the other two images; the oracle Wiener filter uses the true
 image's spectrum and is a reference, not a usable method; unsupervised
 Wiener-Hunt sets its own parameters.
 
-Run from this folder in the DL conda environment:
+Run from the repository root in the DL conda environment:
     conda activate DL
-    python compare_methods.py
+    python -m experiments.compare_methods
 Results are written to ./results/methods.
 """
 
 import argparse
 import csv
 import time
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -29,9 +28,10 @@ import deepinv as dinv
 from torchvision import transforms
 from deepinv.utils.demo import load_dataset, load_degradation
 
-import more_methods as mm
-from deblur_priors import admm_deblur, make_penalties, psnr
-from run_comparison import DATA_DIR, DEG_DIR, INK, INK_2, RESULTS_DIR, style_axes, to_image
+from deblur import methods as mm
+from deblur.paths import DATA_DIR, DEG_DIR, RESULTS_DIR
+from deblur.plotting import INK, INK_2, style_axes, to_image
+from deblur.priors import admm_deblur, make_penalties, psnr
 
 OUT_DIR = RESULTS_DIR / "methods"
 LAMBDAS = np.geomspace(1e-3, 1e-1, 13)

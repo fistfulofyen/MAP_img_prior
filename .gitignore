@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 
 # Third-party data: DeepInverse downloads Set3C and the Levin et al. kernels on first use,
-# and prepare_image_types.py rebuilds the image-type test set.
+# and experiments/prepare_image_types.py rebuilds the image-type test set.
 datasets/
 degradations/
 
@@ -17,3 +17,6 @@ results/lambda_selection/*/
 *.out
 *.toc
 *.synctex.gz
+
+# Overleaf upload bundle (rebuilt from report/)
+report/overleaf.zip

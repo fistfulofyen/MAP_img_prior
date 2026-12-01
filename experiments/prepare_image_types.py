@@ -4,8 +4,8 @@ Writes 256 x 256 grayscale PNGs to datasets/image_types/<category>/. Every sourc
 is already on this computer: test images bundled with scikit-image and matplotlib,
 the Set3C images, and two synthetic images generated here. Nothing is downloaded.
 
-Run once from this folder in the DL conda environment:
-    python prepare_image_types.py
+Run once from the repository root in the DL conda environment:
+    python -m experiments.prepare_image_types
 To test your own images, drop them (any size, color or gray) into a category
 folder, or a new folder; compare_image_types.py converts them when it loads them.
 """
@@ -20,9 +20,10 @@ from PIL import Image
 from skimage.data import binary_blobs
 from deepinv.utils.demo import load_dataset
 
-BASE_DIR = Path(__file__).resolve().parent
-OUT_DIR = BASE_DIR / "datasets" / "image_types"
-SET3C_DIR = BASE_DIR / "datasets" / "set3c" / "0"
+from deblur.paths import DATA_DIR
+
+OUT_DIR = DATA_DIR / "image_types"
+SET3C_DIR = DATA_DIR / "set3c" / "0"
 SKIMAGE_DIR = Path(skimage.__file__).parent / "data"
 MPL_DIR = Path(matplotlib.get_data_path()) / "sample_data"
 SIZE = 256
@@ -137,7 +138,7 @@ SOURCES = {
 
 def main():
     if not SET3C_DIR.exists():  # fresh clone: let DeepInverse download Set3C first
-        load_dataset("set3c", transform=None, data_dir=BASE_DIR / "datasets")
+        load_dataset("set3c", transform=None, data_dir=DATA_DIR)
     for category, items in SOURCES.items():
         folder = OUT_DIR / category
         folder.mkdir(parents=True, exist_ok=True)

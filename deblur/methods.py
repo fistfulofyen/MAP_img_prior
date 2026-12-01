@@ -1,4 +1,4 @@
-"""Classical deblurring methods to compare with the MAP priors in deblur_priors.py.
+"""Classical deblurring methods to compare with the MAP priors in priors.py.
 
 All assume deepinv's BlurFFT (circular blur), Gaussian noise and images in [0, 1]:
   - inverse filter: least squares (ML) with no prior,
@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from skimage.restoration import denoise_nl_means, unsupervised_wiener
 
-from deblur_priors import psnr, transfer_function
+from .priors import psnr, transfer_function
 
 fft2, ifft2 = torch.fft.fft2, torch.fft.ifft2
 
@@ -162,7 +162,7 @@ def admm_wavelet_l1(y, physics, lam, levels=3, rho=None, max_iter=500, tol=1e-5,
     Solves min_x 1/2 ||A x - y||^2 + lam * sum |detail coefficients of x| by ADMM with
     z = W x. Because the frame is Parseval (W^T W = I), the x-step divides by |H|^2 + rho;
     the z-step soft-thresholds the detail bands and leaves the coarse band alone.
-    Returns (x, metrics) in the same format as ``deblur_priors.admm_deblur``.
+    Returns (x, metrics) in the same format as ``priors.admm_deblur``.
     rho defaults to 30 * lam, which converged to the same point as smaller values, faster.
     """
     rho = 30 * lam if rho is None else rho

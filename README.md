@@ -39,36 +39,41 @@ for the five explicit priors; the rest of the project is unchanged.
 
 ## Files
 
-| File | Purpose |
-|---|---|
-| `deblur_priors.py` | The MAP penalties and the ADMM solver |
-| `more_methods.py` | Inverse filter, Wiener, Landweber, Richardson–Lucy, Wiener–Hunt, wavelet ℓ1, plug-and-play |
-| `run_comparison.py` | Four priors on one Set3C image: λ sweep, reconstructions, convergence |
-| `compare_methods.py` | All 12 methods on the three Set3C images |
-| `prepare_image_types.py` | Builds the 26-image, seven-category test set |
-| `compare_image_types.py` | All methods on every image type, with the gradient-shape analysis |
-| `lambda_selection.py` | Add-on: the discrepancy principle and Monte-Carlo SURE for choosing λ |
-| `compare_lambda_selection.py` | Add-on: both rules against the oracle λ, five priors on Set3C |
-| `report/` | LaTeX report with derivations, figures and tables |
-| `results/` | Summary tables and figures from the runs |
+```
+deblur/                      library code, imported by the experiments
+  priors.py                  MAP penalties and the ADMM solver
+  methods.py                 inverse filter, Wiener, Landweber, Richardson–Lucy,
+                             Wiener–Hunt, wavelet ℓ1, plug-and-play
+  lambda_selection.py        discrepancy principle and Monte-Carlo SURE (add-on)
+  paths.py, plotting.py      project folders and the shared figure style
+experiments/                 runnable scripts
+  run_comparison.py          four priors on one Set3C image: λ sweep, reconstructions
+  compare_methods.py         all 12 methods on the three Set3C images
+  prepare_image_types.py     builds the 26-image, seven-category test set
+  compare_image_types.py     all methods on every image type, gradient-shape analysis
+  compare_lambda_selection.py  both λ rules against the oracle λ (add-on)
+report/                      LaTeX report (upload the folder, or overleaf.zip, to Overleaf)
+results/                     summary tables and figures from the runs
+```
 
 ## Running
 
-Python 3.11 with the packages in `requirements.txt`; a CPU is enough. From this folder:
+Python 3.11 with the packages in `requirements.txt`; a CPU is enough. Run every
+script from the repository root as a module:
 
 ```bash
 pip install -r requirements.txt
-python run_comparison.py --check-pgd
-python compare_methods.py
-python prepare_image_types.py
-python compare_image_types.py --list
-python compare_image_types.py
-python compare_lambda_selection.py   # add-on
+python -m experiments.run_comparison --check-pgd
+python -m experiments.compare_methods
+python -m experiments.prepare_image_types
+python -m experiments.compare_image_types --list
+python -m experiments.compare_image_types
+python -m experiments.compare_lambda_selection   # add-on
 ```
 
 DeepInverse downloads Set3C and the Levin et al. motion kernels on first use; the
 other test images ship with scikit-image and matplotlib, and two are generated.
-On a CPU, `compare_methods.py` takes about 10 minutes and the full
-`compare_image_types.py` about an hour; `--quick` roughly halves the latter.
+On a CPU, `compare_methods` takes about 10 minutes and the full
+`compare_image_types` about an hour; `--quick` roughly halves the latter.
 The add-on takes about 25 minutes and caches each finished image and prior, so an
 interrupted run resumes where it stopped.
