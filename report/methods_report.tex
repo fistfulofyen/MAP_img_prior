@@ -60,11 +60,12 @@
 \newcommand{\bJ}{\mathbf{J}}
 \newcommand{\bmu}{\boldsymbol{\mu}}
 
-\title{Bayesian and Variational Estimators for Non-Blind Image Deblurring:\\
+\title{Bayesian and Variational Estimators\\
+for Non-Blind Image Deblurring:\\
 Methods and Derivations}
 \author{Mike Zhang\\[2pt]
 \small ECE 771 Algorithms for Parameter and State Estimation}
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -349,8 +350,8 @@ The main observations are the following.
 \item The oracle Wiener filter, which bounds every linear shift-invariant
   estimator (\cref{prop:oracle}), slightly exceeds total variation and Huber in
   mean PSNR (22.22 versus 22.12--22.13~dB) but has a clearly lower SSIM
-  (0.652 versus 0.70): the edge-preserving priors restore structure that no
-  linear filter can.
+  (0.652 versus 0.70): the edge-preserving priors restore structure that even
+  the best linear filter misses.
 \item Among explicit priors, Huber and total variation are equivalent here
   (0.01~dB apart on average), followed by the hyper-Laplacian and the Haar
   wavelet prior.
@@ -397,9 +398,10 @@ for reference only.}
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/gradient_shape_vs_tv_gain.png}
-\caption{Gradient shape $\hat p$ of each image against the PSNR advantage of
-total variation over Tikhonov regularization. The dashed lines mark the shapes
-assumed by the two priors.}
+\caption{Gradient shape $\hat p$ of each image (log scale) against the PSNR
+advantage of total variation over Tikhonov regularization; markers show the best
+usable method on each image. The dashed lines mark the shapes assumed by total
+variation ($p=1$) and Tikhonov regularization ($p=2$).}
 \label{fig:shape}
 \end{figure}
 
@@ -414,8 +416,8 @@ matches the image's gradient statistics.
   over the Gaussian one decreases with $\hat p$ (\cref{fig:shape}; Spearman
   rank correlation $-0.87$, $p<10^{-8}$, over the 26 images): it is
   2.5--7.4~dB on the four images with $\hat p\le0.17$, 0.2--2.7~dB for
-  $0.25\le\hat p\le0.6$, and negative ($-0.03$ to $-0.38$~dB) on the four
-  images with $\hat p\ge0.84$, where Tikhonov regularization is the best method
+  $0.2\le\hat p\le0.6$, and negative ($-0.03$ to $-0.38$~dB) on the four
+  images with $\hat p>0.8$, where Tikhonov regularization is the best method
   outright on gravel and grass.
 \item \emph{Heavier tails for sparser images.} The hyper-Laplacian, the
   heaviest-tailed prior, is the best method on exactly the four images with
@@ -424,13 +426,14 @@ matches the image's gradient statistics.
   astronomy categories. Its advantage over total variation also decreases with
   $\hat p$ (Spearman $-0.60$, $p=0.001$); in the categories with mean
   $\hat p\ge0.4$ it trails total variation by 0.5--1.3~dB.
-\item \emph{The middle range.} For $0.25\le\hat p\le0.6$ (18 images), total
-  variation or Huber is best on 10 images and plug-and-play on 7, mostly natural
-  photographs and portraits with repeated structure; its largest margins over
+\item \emph{The middle range.} For $0.2\le\hat p\le0.6$ (18 images), total
+  variation or Huber is best on 10 images, plug-and-play on 7, mostly natural
+  photographs and portraits with repeated structure, and the wavelet prior on the
+  remaining one, the rocket photograph. Plug-and-play's largest margins over
   total variation are on the leaves (1.0~dB) and the butterfly (1.2~dB). Total
   variation wins the text and smooth-shading categories, Huber the medical one,
   and plug-and-play the natural photographs.
-\item \emph{Near-Gaussian images.} On the four images with $\hat p\ge0.84$ the
+\item \emph{Near-Gaussian images.} On the four images with $\hat p>0.8$ the
   winners are quadratic or near-quadratic priors: Huber on the cat photograph
   and the micrograph, Tikhonov on gravel and grass. Huber is consequently the
   best method on the texture category, though by only 0.04~dB.
@@ -562,7 +565,19 @@ explicit priors: Monte-Carlo SURE selects the weight from the data alone within
 0.1~dB of the oracle on average, whereas the discrepancy principle
 over-regularizes in every case, as \cref{cor:disc} predicts.
 
+\paragraph{Future work.} Several extensions follow from these limits. Blind
+deblurring would estimate the kernel and the noise level jointly with the image,
+since both are assumed known here. The prior could be chosen automatically by
+estimating the gradient shape from the blurred data rather than from the clean
+image. Broader experiments would add kernels, noise levels and real camera blur,
+and repeat the image-type study with $\lambda$ chosen by SURE instead of the
+oracle. Spatially adaptive weights, learned denoisers within plug-and-play, and
+posterior sampling for uncertainty maps are natural richer priors. Finally,
+recursive estimation with a Kalman filter across video frames or image rows would
+connect the problem to the state-estimation methods of the course.
+
 %=============================================================================
+\clearpage
 \appendix
 \section{Preliminaries}\label{app:prelim}
 

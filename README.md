@@ -26,7 +26,7 @@ The best prior follows the shape p of the image's gradient distribution (a
 generalized Gaussian fit). The advantage of total variation over Tikhonov falls as
 p grows (Spearman correlation −0.87 over the 26 images). The hyper-Laplacian wins
 on the sparsest images (p ≤ 0.17); total variation, Huber and plug-and-play win in
-the middle range; Tikhonov or Huber win on near-Gaussian textures (p ≥ 0.84).
+the middle range; Tikhonov or Huber win on near-Gaussian textures (p > 0.8).
 
 ## Add-on: choosing λ without the ground truth
 
